@@ -19,21 +19,24 @@ export function renderHome(state, s, audit) {
   const dining = s.spent.dining - s.planned.dining;
   const moved = state.month === '2026-11' && state.user.moved48;
   const over = dining > 0 && !moved;
-  // Do This Next: the one household action that matters most, then the
-  // next bill and the next goal — all live figures, all one click away.
+  // Do This Next (V9 fix 2): three one-tap household action pills beside
+  // the audit pill — each pill is white-space: nowrap, so no phrase ever
+  // breaks mid-dollar-amount on 1280x800; they wrap as whole pills on
+  // 390x844. All figures are live: dining overage, next due bill, holiday
+  // goal balance — all from buildSummary() / data.js.
   const billsDue = s.bills.filter((b) => b.status === 'due');
   const nextBill = billsDue[0];
   const holiday = GOALS[1];
   const holidayLeft = holiday.target - holiday.balance;
   const step1 = over
-    ? `Dining is ${fmt(dining)} over — <button class="btn btn-sm" data-action="move48">${t(lang, 'moveBtn')}</button>`
-    : moved ? `✓ Dining balanced (+$48 from Fun)`
-    : state.month === '2026-11' ? `Every envelope is inside its plan to 20 Nov.`
-    : `Every envelope is inside its plan.`;
+    ? `<span class="action-step">Dining +${fmt(dining)} over <button class="btn btn-sm" data-action="move48">${t(lang, 'moveBtn')}</button></span>`
+    : moved ? `<span class="action-step">✓ Dining balanced (+$48)</span>`
+    : state.month === '2026-11' ? `<span class="action-step">Every envelope is inside its plan to 20 Nov.</span>`
+    : `<span class="action-step">Every envelope is inside its plan.</span>`;
   const step2 = nextBill
-    ? ` · Next bill: ${esc(nextBill.name.split(' — ')[0])} ${fmt(nextBill.amount)} (${Number(nextBill.due.slice(8, 10))} Nov) <a href="#/audit/payday"><b>Bills →</b></a>` : '';
+    ? `<span class="action-step">Next bill: ${esc(nextBill.name.split(' — ')[0])} ${fmt(nextBill.amount)} (${Number(nextBill.due.slice(8, 10))} Nov) <a href="#/audit/payday"><b>Bills →</b></a></span>` : '';
   const step3 = holidayLeft > 0
-    ? ` · Holiday trip: ${fmt(holidayLeft)} left of ${fmt(holiday.target)} (5 Dec) <a href="#/analytics/goals"><b>Goals →</b></a>` : '';
+    ? `<span class="action-step">Holiday: ${fmt(holidayLeft)} to go (5 Dec) <a href="#/analytics/goals"><b>Goals →</b></a></span>` : '';
   const action = `<span class="action-dot"></span><b>${t(lang, 'doNext')}:</b>&nbsp;${step1}${step2}${step3}`;
   const pace = SNAPSHOT.day / SNAPSHOT.daysInMonth;
   const spendEnvs = s.envelopes.filter((e) => !e.savings);
@@ -59,8 +62,10 @@ export function renderHome(state, s, audit) {
     || `<div class="bill-row"><span><b>All November bills are paid.</b></span><span class="good">✓</span></div>`;
   const latest = s.txns.filter((x) => x.type === 'expense').slice(-5).reverse().map((x) => `<div class="bill-row"><span><b>${esc(x.payee)}</b><br><span class="muted">${x.date} · ${esc((s.envelopes.find((e) => e.id === x.envelope) || {}).name || '')}</span></span><span class="bill-amt">${fmt(x.amount)}</span></div>`).join('');
   const closed = state.month !== '2026-11';
-  const safeVal = closed ? '—' : fmt(s.safePerDay);
-  const safeSub = closed ? `${t(lang, 'monthClosed')} · saved ${fmt(s.transferTotal)}` : moved ? `On track · ${fmt(s.flexibleRemaining)} flexible` : `${fmt(s.flexibleRemaining)} left for ${SNAPSHOT.daysLeft} days`;
+  // V9 fix 4: plain-language household guidance, computed live. fmt()
+  // rounds $70.90 to $71; flexibleRemaining is $709 over 10 days left.
+  const safeVal = closed ? '—' : `${fmt(s.safePerDay)}<span class="kpi-unit"> / day</span>`;
+  const safeSub = closed ? `${t(lang, 'monthClosed')} · saved ${fmt(s.transferTotal)}` : moved ? `On track · ${fmt(s.flexibleRemaining)} left for ${SNAPSHOT.daysLeft} days` : `Spend up to ${fmt(s.safePerDay)}/day and still pay all bills`;
   const unassigned = s.expected - s.plannedSpend - s.plannedSave;
   const nextBillSub = nextBill ? `${billsDue.length} bills · next ${esc(nextBill.name.split(' — ')[0])} ${fmt(nextBill.amount)} (${Number(nextBill.due.slice(8, 10))} Nov)` : 'All bills paid ✓';
   return `
@@ -68,10 +73,10 @@ export function renderHome(state, s, audit) {
     <a class="audit-pill" href="#/audit" title="${esc(t(lang, 'auditOpen'))}"><b>${audit.passed}/${audit.total}</b> ${esc(t(lang, 'auditPass'))} ✓</a>
   </section>
   <section class="kpi-grid">
-    ${kpi(t(lang, 'kpiSafe'), safeVal, safeSub, closed ? '' : `${SNAPSHOT.daysLeft} days left`, true)}
+    ${kpi(t(lang, 'kpiSafe'), safeVal, safeSub, closed ? '' : (moved ? `${fmt(s.flexibleRemaining)} · ${SNAPSHOT.daysLeft} days left` : `${SNAPSHOT.daysLeft} days left`), true)}
     ${kpi(t(lang, 'kpiSpentVs'), fmt(s.expenseTotal), `of ${fmt(s.incomeReceived)} received · ${fmt(s.expected)} plan`, `${pct(s.incomeReceived ? s.expenseTotal / s.incomeReceived : 0)} spent`)}
     ${kpi(t(lang, 'kpiBills'), fmt(s.billsDue), nextBillSub, billsDue.length ? 'before 30 Nov' : '✓ all paid')}
-    ${kpi(t(lang, 'kpiSavedBal'), fmt(s.transferTotal), `${pct(s.savingsRate)} saved · ${s.runwayMonths.toFixed(1)} mo fund · ${fmt(unassigned)} unassigned`, unassigned === 0 ? 'Plan $0 left ✓' : fmt(unassigned) + ' unassigned')}
+    ${kpi(t(lang, 'kpiSavedBal'), fmt(s.transferTotal), `${pct(s.savingsRate)} saved · ${s.runwayMonths.toFixed(1)} mo emergency fund`, unassigned === 0 ? 'Every $1 assigned ✓' : fmt(unassigned) + ' unassigned')}
   </section>
   <p class="fineprint">* November is open — ${esc(t(lang, 'snapshot'))}.</p>
   <section class="grid-2">
@@ -90,7 +95,7 @@ export function renderHome(state, s, audit) {
         <div class="pills"><button class="pill-btn${state.chartMode === 'cushion' ? ' on' : ''}" data-action="chart-mode" data-mode="cushion">Cushion</button><button class="pill-btn${state.chartMode === 'sixmonth' ? ' on' : ''}" data-action="chart-mode" data-mode="sixmonth">6-Month</button></div>
       </div>
       ${state.chartMode === 'cushion' ? cushionChart() : sixMonthChart()}
-      <div class="btn-row"><span class="pending-note">${state.month === '2026-11' && s.scheduledTotal > 0 ? `Pending ${fmt(s.scheduledTotal)} · cleared ${fmt(CUSHION[19] + s.scheduledTotal)}` : state.month === '2026-11' ? `All cleared · balance ${fmt(CUSHION[19])}` : ''}</span><button class="btn btn-sm" data-action="export" data-kind="csv">${t(lang, 'csvBtn')}</button><button class="btn btn-sm" data-action="export" data-kind="json">${t(lang, 'jsonBtn')}</button><button class="btn btn-sm" data-action="export" data-kind="copy">${t(lang, 'copySummary')}</button><a class="btn btn-sm" href="#/ledger">${t(lang, 'openLedger')}</a></div>
+      <div class="btn-row oneline"><span class="pending-note">${state.month === '2026-11' && s.scheduledTotal > 0 ? `Pending ${fmt(s.scheduledTotal)} · cleared ${fmt(CUSHION[19] + s.scheduledTotal)}` : state.month === '2026-11' ? `All cleared · balance ${fmt(CUSHION[19])}` : ''}</span><button class="btn btn-sm" data-action="export" data-kind="csv">${t(lang, 'csvBtn')}</button><button class="btn btn-sm" data-action="export" data-kind="json">${t(lang, 'jsonBtn')}</button><a class="btn btn-sm" href="#/ledger">${t(lang, 'openLedger')}</a></div>
       <div class="bills-head"><h3>${esc(t(lang, 'upcoming'))} · ${fmt(s.billsDue)} due</h3><a href="#/audit/payday">Payday Calendar →</a></div>
       ${billsHtml}
     </div>

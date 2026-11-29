@@ -70,7 +70,7 @@ export function renderEnvelopes(state, s) {
     <div class="card">
       <div class="card-head"><h2>${esc(t(lang, 'allocator'))}</h2><span><button class="btn btn-sm btn-primary" data-action="apply-503020">${esc(t(lang, 'applySplit'))}</button> <span class="pill ${unassigned === 0 ? 'good' : 'bad'}">${unassigned === 0 ? 'Unassigned $0 · zero-based ✓' : unassigned > 0 ? 'Unassigned ' + fmt(unassigned) : 'Over-allocated ' + fmt(-unassigned)}</span></span></div>
       <div class="alloc-5030"><span>Needs <b>${pct(s.needs.planned / s.expected)}</b> vs 50% guide</span><span>Wants <b>${pct(s.wants.planned / s.expected)}</b> vs 30% guide</span><span>Savings <b>${pct(s.savings.planned / s.expected)}</b> vs 20% guide</span></div>
-      <p class="fineprint bench-note">Housing + Childcare lift Needs; Savings beats the 20% target.</p>
+      <p class="fineprint bench-note">Housing (${fmt(s.planned.housing)}) + Childcare (${fmt(s.planned.childcare)}) lift Needs; Savings (${pct(s.savings.planned / s.expected)}) beats the 20% goal${state.month === '2026-11' && !state.user.moved48 ? ` — move $48 from Fun to cover Dining.` : '.'}</p>
       <div class="alloc-list">${allocRows}</div>
       <form class="add-cat" data-form="add-category"><input name="name" required maxlength="40" placeholder="New category name" aria-label="New category name"><select name="group" aria-label="Group"><option>Needs</option><option>Wants</option><option>Savings &amp; Debt</option></select><input name="planned" type="number" min="0" step="5" value="100" aria-label="Planned dollars"><button class="btn" type="submit">${esc(t(lang, 'addCategory'))}</button></form>
 

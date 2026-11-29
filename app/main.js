@@ -71,7 +71,7 @@ function renderHeader() {
     <div class="side-foot">
       <input class="header-search" type="search" placeholder="${esc(t(lang, 'searchPh'))}" data-input="header-search" aria-label="Search ledger">
       <button class="btn btn-primary side-add" data-action="add-entry">${esc(t(lang, 'addEntry'))}</button>
-      <div class="side-toggles"><button class="btn" data-action="theme">${state.theme === 'dark' ? '☀️ Light' : '🌙 Dark'}</button><button class="btn" data-action="lang">${lang === 'en' ? 'ID' : 'EN'}</button></div>
+      <div class="side-toggles"><button class="btn" data-action="theme">${state.theme === 'dark' ? '☀️ Light' : '🌙 Dark'}</button><button class="btn" data-action="lang">${lang === 'en' ? 'ID · Bahasa' : 'EN · English'}</button></div>
     </div>
   </aside>
   <header class="topbar">

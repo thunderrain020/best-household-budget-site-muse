@@ -157,26 +157,27 @@ export function debtCurve(current, minimums, callout) {
     return `<polyline points="${pts}" fill="none" stroke="${color}" stroke-width="2.5" stroke-linejoin="round"${dashed ? ' stroke-dasharray="6 4"' : ''}/>`;
   };
   const same = current.months === minimums.months;
-  const endCur = `<circle cx="${X(current.months).toFixed(1)}" cy="${Y(0).toFixed(1)}" r="4" fill="#0F766E"/><text x="${Math.min(X(current.months) + 8, W - 70).toFixed(1)}" y="${(Y(0) - 8).toFixed(1)}" font-size="11" font-weight="700" fill="#0F766E">Debt-free · ${current.months} mo</text>`;
+  const endCur = `<circle cx="${X(current.months).toFixed(1)}" cy="${Y(0).toFixed(1)}" r="4" fill="#0F766E"/><text x="${Math.min(X(current.months) + 8, W - 70).toFixed(1)}" y="${(Y(0) - 8).toFixed(1)}" font-size="12.5" font-weight="700" fill="#0F766E">Debt-free · ${current.months} mo</text>`;
   // The minimums label sits in a pill, never on the line: its bottom is
   // placed 14px above the red curve at the pill's left edge (the curve's
   // highest point under the label, since the balance only falls), the
   // pill is filled with the card background and given a hairline border,
-  // so no dashed segment can ever touch the text.
+  // so no dashed segment can ever touch the text. V9: label text is
+  // 12.5px (was 11px), so the pill width uses ~7.9px per char.
   const minLabel = `Minimums · ${minimums.months} mo`;
-  const minPillW = minLabel.length * 7 + 16;
+  const minPillW = minLabel.length * 7.9 + 16;
   const minPillRight = X(minimums.months) - 8;
   const minPillLeft = minPillRight - minPillW;
   const mLeft = Math.max(0, ((minPillLeft - PL) / (W - PL - PR)) * maxM);
   const iLeft = Math.min(minimums.series.length - 1, Math.floor(mLeft));
   const balLeft = minimums.series[iLeft] + (minimums.series[Math.min(iLeft + 1, minimums.series.length - 1)] - minimums.series[iLeft]) * (mLeft - iLeft);
   const minPillBottom = Y(balLeft) - 14;
-  const endMin = same ? '' : `<circle cx="${X(minimums.months).toFixed(1)}" cy="${Y(0).toFixed(1)}" r="4" fill="#BE123C"/><g><rect x="${minPillLeft.toFixed(1)}" y="${(minPillBottom - 20).toFixed(1)}" width="${minPillW}" height="20" rx="6" fill="var(--card)" stroke="var(--border)" stroke-width="1"/><text x="${(minPillLeft + minPillW / 2).toFixed(1)}" y="${(minPillBottom - 6).toFixed(1)}" text-anchor="middle" font-size="11" font-weight="700" fill="#BE123C">${minLabel}</text></g>`;
+  const endMin = same ? '' : `<circle cx="${X(minimums.months).toFixed(1)}" cy="${Y(0).toFixed(1)}" r="4" fill="#BE123C"/><g><rect x="${minPillLeft.toFixed(1)}" y="${(minPillBottom - 20).toFixed(1)}" width="${minPillW}" height="20" rx="6" fill="var(--card)" stroke="var(--border)" stroke-width="1"/><text x="${(minPillLeft + minPillW / 2).toFixed(1)}" y="${(minPillBottom - 6).toFixed(1)}" text-anchor="middle" font-size="12.5" font-weight="700" fill="#BE123C">${minLabel}</text></g>`;
   const legend = same
     ? `<div class="strip-legend"><span class="strip-leg"><i style="background:#BE123C"></i>Minimums only — the current plan is minimums</span></div>`
     : `<div class="strip-legend"><span class="strip-leg"><i style="background:#0F766E"></i>Current plan</span><span class="strip-leg"><i style="background:#BE123C"></i>Minimums only</span></div>`;
   return `<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="Debt payoff curve">
-    <text x="${PL}" y="${PT - 8}" font-size="10" fill="var(--muted)">Total debt $11,450 → $0</text>
+    <text x="${PL}" y="${PT - 8}" font-size="11.5" fill="var(--muted)">Total debt $11,450 → $0</text>
     <line x1="${PL}" y1="${Y(0)}" x2="${W - PR}" y2="${Y(0)}" stroke="var(--border)" stroke-width="1"/>
     ${same ? line(minimums.series, '#BE123C', true) : line(minimums.series, '#BE123C', true) + line(current.series, '#0F766E', false)}
     ${endCur}${endMin}

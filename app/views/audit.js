@@ -44,6 +44,12 @@ export function renderAudit(state, s, audit) {
   const nov30 = CUSHION[29];
   const rentShort = Math.max(0, decRent - nov30);
   const decBuffer = nov30 + decPayday - decRent;
+  // V9 fix 9: household partner split, computed live from the November
+  // income sources — Maya $4,800 (64.7%) + Jordan $1,920 (25.9%) +
+  // Freelance $700 (9.4%) = $7,420 expected.
+  const splitTotal = INCOME['2026-11'].sources.reduce((a, x) => a + x.amount, 0);
+  const splitName = (n) => n.includes('Maya') ? 'Maya' : n.includes('Jordan') ? 'Jordan' : n.split(' — ')[0];
+  const splitLine = INCOME['2026-11'].sources.map((x) => `${esc(splitName(x.name))} <b>${fmt(x.amount)}</b> (${((x.amount / splitTotal) * 100).toFixed(1)}%)`).join(' + ') + ` = <b>${fmt(splitTotal)}</b>`;
   const methods = METHODOLOGY.map((m) => `<div class="method"><b>[${m.n}] ${esc(m.title)}</b><p>${esc(m.text)}</p></div>`).join('');
   const guides = GUIDES.map((g) => `<div class="card guide"><h3>${esc(g.title)}</h3><p>${esc(g.text)}</p></div>`).join('');
   // #/audit/guides lands here from the sidebar's Money Guides link and
@@ -62,6 +68,7 @@ export function renderAudit(state, s, audit) {
     </div>
   </section>
   <section class="card"><div class="card-head"><h2>Paycheck-to-Bill Funding Plan</h2><span class="pill">Next month’s housing: ${rentShort > 0 ? fmt(rentShort) + ' short until 2 Dec' : 'covered'}</span></div>
+    <p class="fineprint" style="margin: 0 0 6px;">Partner split: ${splitLine}</p>
     ${planRows.map((r) => `<div class="bill-row"><span><b>${esc(r.src.name)}</b> · ${fmt(r.src.amount)} on ${r.src.date.slice(8)} Nov<br><span class="muted">${r.covered.length ? `Covers ${r.covered.map((b) => `${esc(b.name.split(' — ')[0])} ${fmt(b.amount)}`).join(' · ')}` : 'No bills due before the next payday'}</span></span><span class="bill-amt"><b>${fmt(r.left)}</b> <span class="muted">to envelopes</span></span></div>`).join('')}
     <p class="fineprint">November rent ($1,950, due 1 Nov) was paid from October’s closing balance, before the first November payday. December rent (${fmt(decRent)}, due 1 Dec): the 30 Nov balance (${fmt(nov30)}) covers all but ${fmt(rentShort)} of it; Maya’s 2 Dec payday (${fmt(decPayday)}) closes the gap, leaving a <b>${fmt(decBuffer)} buffer</b> after rent.</p></section>
   <section class="card"><div class="card-head"><h2>Methodology — how the numbers work</h2></div><div class="methods">${methods}</div></section>
