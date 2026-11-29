@@ -1,17 +1,17 @@
-// AlderLedger — Overview (#/). Eight headline KPIs, the live action
-// strip, the cash-flow allocation strip with envelope pace bars, the
-// cushion / 6-month chart switcher, upcoming bills and latest spending.
-// Every number comes from buildSummary() for the selected month.
+// AlderLedger — Overview (#/). Four plain-language headline KPIs, the
+// Do This Next action bar, the cash-flow allocation strip with envelope
+// pace bars, the cushion / 6-month chart switcher, upcoming bills and
+// latest spending. Every number comes from buildSummary() for the
+// selected month.
 
-import { ENVELOPES, HISTORY, SNAPSHOT, GOALS, CUSHION, fmt, fmt2, pct, envById } from '../data.js';
-import { sparkline, allocationStrip, cushionChart, sixMonthChart } from '../charts.js';
+import { ENVELOPES, SNAPSHOT, GOALS, CUSHION, fmt, pct, envById } from '../data.js';
+import { allocationStrip, cushionChart, sixMonthChart } from '../charts.js';
 import { t } from '../i18n.js';
 
 const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;');
-const SIX = HISTORY.slice(6); // Jun–Nov 2026
 
-function kpi(label, value, sub, spark, delta, deltaCls) {
-  return `<article class="kpi"><div class="kpi-top"><span class="kpi-label">${esc(label)}</span>${delta ? `<span class="pill ${deltaCls || ''}">${esc(delta)}</span>` : ''}</div><div class="kpi-value">${value}</div><div class="kpi-sub">${sub}</div>${spark ? `<div class="kpi-spark">${spark}</div>` : ''}</article>`;
+function kpi(label, value, sub, pill, hero) {
+  return `<article class="kpi${hero ? ' kpi-hero' : ''}"><div class="kpi-top"><span class="kpi-label">${esc(label)}</span>${pill ? `<span class="pill">${esc(pill)}</span>` : ''}</div><div class="kpi-value">${value}</div><div class="kpi-sub">${sub}</div></article>`;
 }
 
 export function renderHome(state, s, audit) {
@@ -19,9 +19,22 @@ export function renderHome(state, s, audit) {
   const dining = s.spent.dining - s.planned.dining;
   const moved = state.month === '2026-11' && state.user.moved48;
   const over = dining > 0 && !moved;
-  const action = over
-    ? `<span class="action-dot"></span><b>${t(lang, 'actionNeeded')}:</b>&nbsp;Dining &amp; Takeout is ${fmt(dining)} over plan · <button class="btn btn-sm" data-action="move48">${t(lang, 'moveBtn')}</button>`
-    : `<span class="action-ok">✓</span><b>${t(lang, 'actionNeeded')}:</b>&nbsp;${moved ? esc(t(lang, 'moved')) : 'Every envelope is inside its plan to 20 Nov.'}`;
+  // Do This Next: the one household action that matters most, then the
+  // next bill and the next goal — all live figures, all one click away.
+  const billsDue = s.bills.filter((b) => b.status === 'due');
+  const nextBill = billsDue[0];
+  const holiday = GOALS[1];
+  const holidayLeft = holiday.target - holiday.balance;
+  const step1 = over
+    ? `Dining is ${fmt(dining)} over — <button class="btn btn-sm" data-action="move48">${t(lang, 'moveBtn')}</button>`
+    : moved ? `✓ Dining balanced (+$48 from Fun)`
+    : state.month === '2026-11' ? `Every envelope is inside its plan to 20 Nov.`
+    : `Every envelope is inside its plan.`;
+  const step2 = nextBill
+    ? ` · Next bill: ${esc(nextBill.name.split(' — ')[0])} ${fmt(nextBill.amount)} (${Number(nextBill.due.slice(8, 10))} Nov) <a href="#/audit/payday"><b>Bills →</b></a>` : '';
+  const step3 = holidayLeft > 0
+    ? ` · Holiday trip: ${fmt(holidayLeft)} left of ${fmt(holiday.target)} (5 Dec) <a href="#/analytics/goals"><b>Goals →</b></a>` : '';
+  const action = `<span class="action-dot"></span><b>${t(lang, 'doNext')}:</b>&nbsp;${step1}${step2}${step3}`;
   const pace = SNAPSHOT.day / SNAPSHOT.daysInMonth;
   const spendEnvs = s.envelopes.filter((e) => !e.savings);
   // The overview shows the six biggest envelopes; the full sixteen live
@@ -41,27 +54,24 @@ export function renderHome(state, s, audit) {
     </div>`;
   }).join('');
   const sel = envById(state.selectedEnv);
-  const selDetail = sel ? `<div class="pace-detail"><b>${esc(sel.name)}</b> · ${esc(sel.group)} · spent ${fmt(s.spent[sel.id])} of ${fmt(s.planned[sel.id])} planned (${pct(s.planned[sel.id] ? s.spent[sel.id] / s.planned[sel.id] : 0)} of plan) · ${s.spent[sel.id] > s.planned[sel.id] ? `<span class="bad">over by ${fmt(s.spent[sel.id] - s.planned[sel.id])}</span>` : `<span class="good">${fmt(s.planned[sel.id] - s.spent[sel.id])} left</span>`}</div>` : '';
-  const billsDue = s.bills.filter((b) => b.status === 'due');
+  const selDetail = sel ? `<div class="pace-detail"><b>${esc(sel.name)}</b> · ${esc(sel.group)} · spent ${fmt(s.spent[sel.id])} of ${fmt(s.planned[sel.id])} planned (${pct(s.planned[sel.id] ? s.spent[sel.id] / s.planned[sel.id] : 0)} of plan) · ${s.spent[sel.id] > s.planned[sel.id] ? `<span class="bad">over by ${fmt(s.spent[sel.id] - s.planned[sel.id])}</span>` : `<span class="good">${fmt(s.planned[sel.id] - s.spent[sel.id])} left</span>`} · <a href="#/ledger" data-action="ledger-env" data-env="${sel.id}">View transactions →</a></div>` : '';
   const billsHtml = billsDue.map((b) => `<div class="bill-row"><span><b>${esc(b.name)}</b> <span class="muted">· due ${b.due.slice(8)} Nov · ${esc(envById(b.envelope).name)}</span></span><span class="bill-amt">${fmt(b.amount)} <button class="btn btn-sm" data-action="mark-paid" data-bill="${b.id}">${t(lang, 'markPaid')}</button></span></div>`).join('')
     || `<div class="bill-row"><span><b>All November bills are paid.</b></span><span class="good">✓</span></div>`;
   const latest = s.txns.filter((x) => x.type === 'expense').slice(-5).reverse().map((x) => `<div class="bill-row"><span><b>${esc(x.payee)}</b><br><span class="muted">${x.date} · ${esc((s.envelopes.find((e) => e.id === x.envelope) || {}).name || '')}</span></span><span class="bill-amt">${fmt(x.amount)}</span></div>`).join('');
   const closed = state.month !== '2026-11';
   const safeVal = closed ? '—' : fmt(s.safePerDay);
-  const safeSub = closed ? `${t(lang, 'monthClosed')} · saved ${fmt(s.transferTotal)}` : `${fmt(s.flexibleRemaining)} flexible left ÷ ${SNAPSHOT.daysLeft} days`;
+  const safeSub = closed ? `${t(lang, 'monthClosed')} · saved ${fmt(s.transferTotal)}` : moved ? `On track · ${fmt(s.flexibleRemaining)} flexible` : `${fmt(s.flexibleRemaining)} left for ${SNAPSHOT.daysLeft} days`;
+  const unassigned = s.expected - s.plannedSpend - s.plannedSave;
+  const nextBillSub = nextBill ? `${billsDue.length} bills · next ${esc(nextBill.name.split(' — ')[0])} ${fmt(nextBill.amount)} (${Number(nextBill.due.slice(8, 10))} Nov)` : 'All bills paid ✓';
   return `
   <section class="action-strip"><div class="action-text">${action}</div>
     <a class="audit-pill" href="#/audit" title="${esc(t(lang, 'auditOpen'))}"><b>${audit.passed}/${audit.total}</b> ${esc(t(lang, 'auditPass'))} ✓</a>
   </section>
   <section class="kpi-grid">
-    ${kpi(t(lang, 'kpiIncome'), fmt(s.expected), `${fmt(s.incomeReceived)} received · 3 sources`, sparkline(SIX.map((r) => r.income), '#0F766E'), '+0.5% MoM', 'good')}
-    ${kpi(t(lang, 'kpiSpent'), fmt(s.expenseTotal), `${pct(s.incomeReceived ? s.expenseTotal / s.incomeReceived : 0)} of income received · to 20 Nov`, sparkline(SIX.map((r) => r.spent), '#BE123C'), '−17.2% vs Oct *', '')}
-    ${kpi(t(lang, 'kpiSafe'), safeVal, safeSub, sparkline([500, 470, 7090], '#B45309'), closed ? '' : '10 days left', '')}
-    ${kpi(t(lang, 'kpiSaved'), fmt(s.transferTotal), `${pct(s.savingsRate)} of income received · incl. ${fmt(s.spent.debtextra)} debt extra`, sparkline(SIX.map((r) => r.saved), '#4338CA'), '−26.1% vs Oct *', '')}
-    ${kpi(t(lang, 'kpiRate'), pct(s.savingsRate), 'vs 20% target · Oct was 25.3%', sparkline(SIX.map((r) => r.saved / r.income), '#0F766E'), '−4.8 pts', '')}
-    ${kpi(t(lang, 'kpiBills'), fmt(s.billsDue), `${billsDue.length} bills before 30 Nov · next: Internet ${fmt(8500)} · 25 Nov`, '', s.billsDue ? '' : '✓ all paid', 'good')}
-    ${kpi(t(lang, 'kpiRunway'), s.runwayMonths.toFixed(1) + ' mos', `${fmt(GOALS[0].balance)} fund ÷ ${fmt(434000)}/mo essentials`, `<div class="mini-bar"><i style="width:70%"></i></div>`, '70% of target', '')}
-    ${kpi(t(lang, 'kpiZero'), '$0 <span class="kpi-small">unassigned</span>', `Plan ${fmt(s.expected)} = ${fmt(s.plannedSpend)} spend + ${fmt(s.plannedSave)} save · Reconciled ✓`, '', '', 'good')}
+    ${kpi(t(lang, 'kpiSafe'), safeVal, safeSub, closed ? '' : `${SNAPSHOT.daysLeft} days left`, true)}
+    ${kpi(t(lang, 'kpiSpentVs'), fmt(s.expenseTotal), `of ${fmt(s.incomeReceived)} received · ${fmt(s.expected)} plan`, `${pct(s.incomeReceived ? s.expenseTotal / s.incomeReceived : 0)} spent`)}
+    ${kpi(t(lang, 'kpiBills'), fmt(s.billsDue), nextBillSub, billsDue.length ? 'before 30 Nov' : '✓ all paid')}
+    ${kpi(t(lang, 'kpiSavedBal'), fmt(s.transferTotal), `${pct(s.savingsRate)} saved · ${s.runwayMonths.toFixed(1)} mo fund · ${fmt(unassigned)} unassigned`, unassigned === 0 ? 'Plan $0 left ✓' : fmt(unassigned) + ' unassigned')}
   </section>
   <p class="fineprint">* November is open — ${esc(t(lang, 'snapshot'))}.</p>
   <section class="grid-2">

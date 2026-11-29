@@ -46,6 +46,9 @@ export function renderAudit(state, s, audit) {
   const decBuffer = nov30 + decPayday - decRent;
   const methods = METHODOLOGY.map((m) => `<div class="method"><b>[${m.n}] ${esc(m.title)}</b><p>${esc(m.text)}</p></div>`).join('');
   const guides = GUIDES.map((g) => `<div class="card guide"><h3>${esc(g.title)}</h3><p>${esc(g.text)}</p></div>`).join('');
+  // #/audit/guides lands here from the sidebar's Money Guides link and
+  // highlights the section so the jump is unmistakable.
+  const guidesHi = location.hash.includes('guides') ? ' guides-target' : '';
   return `
   <section class="page-head"><h1>${esc(t(lang, 'auditTitle'))}</h1><p class="muted">Recomputed live from the ledger, plan, bills and debts on every load — nothing here is a hard-coded badge.</p></section>
   <section class="grid-2">
@@ -62,5 +65,5 @@ export function renderAudit(state, s, audit) {
     ${planRows.map((r) => `<div class="bill-row"><span><b>${esc(r.src.name)}</b> · ${fmt(r.src.amount)} on ${r.src.date.slice(8)} Nov<br><span class="muted">${r.covered.length ? `Covers ${r.covered.map((b) => `${esc(b.name.split(' — ')[0])} ${fmt(b.amount)}`).join(' · ')}` : 'No bills due before the next payday'}</span></span><span class="bill-amt"><b>${fmt(r.left)}</b> <span class="muted">to envelopes</span></span></div>`).join('')}
     <p class="fineprint">November rent ($1,950, due 1 Nov) was paid from October’s closing balance, before the first November payday. December rent (${fmt(decRent)}, due 1 Dec): the 30 Nov balance (${fmt(nov30)}) covers all but ${fmt(rentShort)} of it; Maya’s 2 Dec payday (${fmt(decPayday)}) closes the gap, leaving a <b>${fmt(decBuffer)} buffer</b> after rent.</p></section>
   <section class="card"><div class="card-head"><h2>Methodology — how the numbers work</h2></div><div class="methods">${methods}</div></section>
-  <section class="grid-2">${guides}</section>`;
+  <section class="grid-2${guidesHi}" id="guides">${guides}</section>`;
 }

@@ -47,11 +47,15 @@ export function allocationStrip(s) {
   const legend = parts.map((p) => `<span class="strip-leg"><i style="background:${p.color}"></i>${esc(p.label)} <b>${fmt(p.value)}</b></span>`).join('');
   // Reconciliation: the bar is shares of RECEIVED income ($6,720), but
   // the plan is $7,420 — the $700 freelance due 28 Nov is still pending.
-  // The note makes the gap explicit so the bar never looks short.
+  // The note names who brought the money in, so the gap is explicit and
+  // the bar never looks short. Partner first names come from the income
+  // source names in data.js (Maya Alder, Jordan Alder).
   const pending = s.expected - s.incomeReceived;
   const pendSrc = INCOME[s.monthKey] ? INCOME[s.monthKey].sources.find((x) => x.pending) : null;
+  const recvSrcs = INCOME[s.monthKey] ? INCOME[s.monthKey].sources.filter((x) => !x.pending) : [];
+  const firstName = (n) => n.includes('Maya') ? 'Maya' : n.includes('Jordan') ? 'Jordan' : n.split(' — ')[0];
   const recon = pending > 0 && pendSrc
-    ? `<div class="recon-line">Received <b>${fmt(s.incomeReceived)}</b> + Pending <b>${fmt(pending)}</b> (${esc(MONTHS_SHORT[Number(pendSrc.date.slice(5, 7)) - 1])} ${Number(pendSrc.date.slice(8, 10))} ${esc(pendSrc.name.split(' — ')[0])}) = <b>${fmt(s.expected)}</b> plan</div>`
+    ? `<div class="recon-line">${recvSrcs.map((x) => `${esc(firstName(x.name))} <b>${fmt(x.amount)}</b>`).join(' + ')} received + <b>${fmt(pending)}</b> ${esc(pendSrc.name.split(' — ')[0])} (${esc(MONTHS_SHORT[Number(pendSrc.date.slice(5, 7)) - 1])} ${Number(pendSrc.date.slice(8, 10))}) = <b>${fmt(s.expected)}</b> plan</div>`
     : '';
   return `<svg viewBox="0 0 ${W} 52" width="100%" height="52" role="img" aria-label="Income allocation">${marks}${segs}</svg><div class="strip-legend">${legend}</div>${recon}`;
 }

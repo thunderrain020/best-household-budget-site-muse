@@ -256,6 +256,11 @@ export const GUIDES = [
   { title: 'Start with last month, not a blank page', text: 'Copy last month’s envelopes, then change only the three lines that actually moved. A plan you can keep beats a perfect one you abandon by the 10th.' },
   { title: 'Pay the future first', text: 'Move savings and the extra debt payment on payday, before spending starts. What stays in checking after that is the honest safe-to-spend number.' },
   { title: 'One over-budget envelope is a decision, not a failure', text: 'Dining ran $48 over in November. Move $48 from Fun, in the open, and the plan is whole again — the transfer, not the overspend, is the habit that matters.' },
+  // Tight-month playbook, every figure from the locked dataset: the three
+  // stackable debt trims (Dining $90 + Subs $42 + Fun $30 = $162/mo), the
+  // $1,000 checking floor against the 27 Nov cushion low of $1,210, and
+  // the $4,340/mo essentials the emergency fund is sized on.
+  { title: 'What to do in a tight month', text: 'Pause Dining ($90), Streaming ($42) and Fun ($30) trims to free $162/mo, protect the $1,000 checking floor (Nov 27 low is $1,210), and cover $4,340/mo essentials before extra transfers.' },
 ];
 
 // ---- Derived summary -------------------------------------------------

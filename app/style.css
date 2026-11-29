@@ -33,11 +33,42 @@ button { cursor: pointer; }
 .good { color: var(--teal); font-weight: 600; }
 .bad { color: var(--crimson); font-weight: 600; }
 .num { text-align: right; white-space: nowrap; }
-.fineprint { font-size: 0.78rem; color: var(--muted); margin: 8px 0 0; }
+.fineprint { font-size: 12px; color: var(--muted); margin: 8px 0 0; }
 code { font-size: 0.85em; background: var(--bg); padding: 0 4px; border-radius: 4px; }
 
 /* ---- Header ---- */
 .topbar { position: sticky; top: 0; z-index: 40; display: flex; align-items: center; gap: 10px; padding: 8px 16px; background: var(--card); border-bottom: 1px solid var(--border); }
+.brand-mobile { display: none; }
+/* ---- V8: Desktop sidebar (replaces the crowded 12-item top bar) ---- */
+.sidebar { display: none; }
+@media (min-width: 901px) {
+  .topbar, .drawer { display: none !important; }
+  .sidebar { position: fixed; left: 0; top: 0; bottom: 0; width: 204px; z-index: 40; display: flex; flex-direction: column; gap: 10px; padding: 16px 14px; background: var(--card); border-right: 1px solid var(--border); overflow-y: auto; }
+  .sidebar .brand { align-items: center; }
+  .brand-sub-side { margin: 0; font-size: 0.78rem; color: var(--muted); }
+  .sidebar .month-select { width: 100%; }
+  .side-nav { display: flex; flex-direction: column; gap: 2px; }
+  .side-nav a { padding: 8px 10px; border-radius: 8px; color: var(--muted); font-weight: 600; font-size: 0.9rem; }
+  .side-nav a:hover { background: var(--bg); text-decoration: none; }
+  .side-nav a.on { background: var(--teal-soft); color: var(--teal); }
+  .side-foot { margin-top: auto; display: flex; flex-direction: column; gap: 8px; }
+  .side-foot .header-search { width: 100%; }
+  .side-add { width: 100%; }
+  .side-toggles { display: flex; gap: 8px; }
+  .side-toggles .btn { flex: 1; }
+  /* NOTE: main/.foot margin-left lives at the end of this file, after the
+     base `margin: 0 auto` rules — the shorthand would otherwise win. */
+}
+@media (max-width: 900px) {
+  .sidebar { display: none; }
+  .brand-mobile { display: inline; color: #fff; font-size: 0.85rem; font-weight: 600; }
+  /* High-contrast pine-teal mobile header so the phone shot pops on the sheet. */
+  .topbar { background: var(--teal); border-bottom-color: #0B5E57; }
+  .topbar .brand-name { color: #fff; }
+  .topbar .brand-mark { background: #fff; color: var(--teal); }
+  .topbar .month-select { margin-left: auto; background: rgba(255, 255, 255, 0.16); border-color: rgba(255, 255, 255, 0.45); color: #fff; }
+  .topbar .menu-btn { display: inline-block; background: transparent; border-color: rgba(255, 255, 255, 0.55); color: #fff; }
+}
 .brand { display: flex; align-items: baseline; gap: 8px; color: var(--ink); flex: 0 0 auto; }
 .brand:hover { text-decoration: none; }
 .brand-mark { display: inline-flex; align-items: center; justify-content: center; width: 28px; height: 28px; border-radius: 8px; background: var(--teal); color: #fff; font-weight: 800; font-size: 1.05rem; align-self: center; }
@@ -61,7 +92,7 @@ code { font-size: 0.85em; background: var(--bg); padding: 0 4px; border-radius: 
 .btn-row { display: flex; flex-wrap: wrap; gap: 8px; margin: 6px 0; }
 
 /* ---- Layout ---- */
-main { max-width: 1240px; margin: 0 auto; padding: 12px 16px 20px; }
+main { max-width: 1240px; margin: 0 auto; padding: 16px 22px 20px; }
 .foot { max-width: 1240px; margin: 0 auto; padding: 0 16px 18px; display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; font-size: 0.78rem; color: var(--muted); }
 .page-head { margin: 2px 0 8px; display: flex; align-items: baseline; gap: 4px 12px; flex-wrap: wrap; }
 .page-head p { margin: 0; }
@@ -80,14 +111,15 @@ main { max-width: 1240px; margin: 0 auto; padding: 12px 16px 20px; }
 .audit-pill { flex: 0 0 auto; background: var(--teal); color: #fff; border-radius: 999px; padding: 6px 12px; font-size: 0.85rem; font-weight: 600; white-space: nowrap; }
 .audit-pill:hover { text-decoration: none; background: #0D5C56; }
 
-/* ---- KPIs ---- */
-.kpi-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 4px; }
-.kpi { background: var(--card); border: 1px solid var(--border); border-radius: 12px; box-shadow: var(--shadow); padding: 8px 12px 6px; min-width: 0; }
+/* ---- KPIs (V8: 4 large plain-language cards, no tiny sparklines) ---- */
+.kpi-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 4px; }
+.kpi { background: var(--card); border: 1px solid var(--border); border-radius: 12px; box-shadow: var(--shadow); padding: 14px 16px 12px; min-width: 0; }
+.kpi-hero { border-top: 3px solid var(--teal); }
 .kpi-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 6px; }
-.kpi-label { font-size: 0.78rem; color: var(--muted); font-weight: 600; }
-.kpi-value { font-size: 1.32rem; font-weight: 800; letter-spacing: -0.02em; margin-top: 1px; }
+.kpi-label { font-size: 12px; color: var(--muted); font-weight: 600; }
+.kpi-value { font-size: 28px; font-weight: 800; letter-spacing: -0.02em; margin-top: 1px; }
 .kpi-small { font-size: 0.95rem; font-weight: 700; }
-.kpi-sub { font-size: 0.76rem; color: var(--muted); margin-top: 1px; min-height: 1.05em; }
+.kpi-sub { font-size: 12px; color: var(--muted); margin-top: 1px; min-height: 1.05em; }
 .kpi-spark { margin-top: 2px; }
 .pill { display: inline-block; font-size: 0.72rem; font-weight: 700; padding: 2px 7px; border-radius: 999px; background: var(--bg); color: var(--muted); border: 1px solid var(--border); white-space: nowrap; }
 .pill.good, .pill.on { background: var(--teal-soft); color: var(--teal); border-color: transparent; }
@@ -121,10 +153,10 @@ main { max-width: 1240px; margin: 0 auto; padding: 12px 16px 20px; }
 .pace-bar i.warm { background: var(--amber); }
 .pace-bar i.over { background: var(--crimson); }
 .pace-bar em { position: absolute; top: -3px; bottom: -3px; width: 2px; background: var(--ink); }
-.pace-nums { font-size: 0.82rem; text-align: right; white-space: nowrap; }
+.pace-nums { font-size: 13px; text-align: right; white-space: nowrap; }
 .pace-adj { display: flex; gap: 3px; }
-.pace-adj button { width: 25px; height: 25px; border: 1px solid var(--border); background: var(--card); border-radius: 6px; font-weight: 700; line-height: 1; }
-.pace-detail { margin-top: 6px; font-size: 0.84rem; background: var(--bg); border-radius: 8px; padding: 4px 10px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pace-adj button { width: 26px; height: 26px; border: 1px solid var(--border); background: var(--card); border-radius: 6px; font-weight: 700; font-size: 13px; line-height: 1; }
+.pace-detail { margin-top: 6px; font-size: 0.84rem; background: var(--bg); border-radius: 8px; padding: 4px 10px; line-height: 1.5; }
 
 /* ---- Latest spending strip ---- */
 .latest-strip { display: grid; grid-template-columns: repeat(5, 1fr); gap: 0 14px; }
@@ -140,9 +172,10 @@ main { max-width: 1240px; margin: 0 auto; padding: 12px 16px 20px; }
 .bill-amt .btn { margin-left: 6px; }
 
 /* ---- Allocator ---- */
-.alloc-5030 { display: flex; gap: 14px; flex-wrap: wrap; font-size: 0.86rem; margin-bottom: 8px; }
+.alloc-5030 { display: flex; gap: 14px; flex-wrap: wrap; font-size: 0.86rem; margin-bottom: 4px; }
+.bench-note { margin: 2px 0 4px; }
 .alloc-list { border-top: 1px solid var(--border); display: grid; grid-template-columns: 1fr 1fr; gap: 0 14px; }
-.alloc-row { display: grid; grid-template-columns: 1fr 84px 62px; gap: 6px; align-items: center; padding: 1px 0; border-bottom: 1px solid var(--border); font-size: 0.84rem; }
+.alloc-row { display: grid; grid-template-columns: 1fr 78px 58px; gap: 4px; align-items: center; padding: 0; border-bottom: 1px solid var(--border); font-size: 0.84rem; }
 .alloc-row label { white-space: nowrap; }
 .alloc-row .pill, .alloc-row .alloc-spent { display: none; }
 .alloc-name { font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -154,9 +187,9 @@ input[type="number"]::-webkit-inner-spin-button, input[type="number"]::-webkit-o
 input[type="number"] { -moz-appearance: textfield; appearance: textfield; }
 /* The ranked table is tuned so its 7th row ends exactly at the 800px
    fold: the viewport then ends below a complete row, never mid-row. */
-.ranked-card { margin-top: 13px; }
+.ranked-card { margin-top: 8px; }
 .alloc-spent { color: var(--muted); font-size: 0.82rem; text-align: right; white-space: nowrap; }
-.add-cat { display: grid; grid-template-columns: 1fr 110px 80px auto; gap: 6px; margin-top: 10px; }
+.add-cat { display: grid; grid-template-columns: 1fr 110px 80px auto; gap: 6px; margin-top: 6px; }
 .add-cat input[type="text"], .add-cat input[name="name"] { min-width: 0; border: 1px solid var(--border); background: var(--bg); border-radius: 8px; padding: 5px 8px; }
 .add-cat select, .add-cat input[type="number"] { min-width: 0; border: 1px solid var(--border); background: var(--bg); border-radius: 8px; padding: 5px 6px; }
 .add-cat button { white-space: nowrap; }
@@ -244,6 +277,9 @@ input[type="number"] { -moz-appearance: textfield; appearance: textfield; }
 .method p { margin: 3px 0 10px; color: var(--muted); }
 .guide h3 { margin-top: 0; }
 .guide p { color: var(--muted); }
+/* #/audit/guides lands here from the sidebar — outline the section so
+   the jump is unmistakable. */
+.guides-target .card { outline: 2px solid var(--teal); outline-offset: 2px; }
 
 /* ---- Modal ---- */
 #modal { display: none; }
@@ -299,26 +335,30 @@ button.cal-bill { border: 0; cursor: pointer; font: inherit; text-align: left; w
 .strip-lines { margin: 6px 0 8px; line-height: 1.5; }
 /* The register column gets the wider share so a split row's full
    "Split: … · Balanced $0.00 ✓" fits on one line without ellipsis. */
-.strip-card .sched-cols { grid-template-columns: 1fr 1fr; }
+/* V8: with the 204px sidebar the strip is narrower, so the calendar side
+   takes 1.25fr — otherwise the "Freelance +$700" and "Payday +$4,800"
+   tile flows truncate by a few pixels. The register side keeps enough
+   room for the shortened "Split: … ✓" subs (see analytics.js). */
+.strip-card .sched-cols { grid-template-columns: 1.25fr 1fr; }
 .strip-chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 2px 0 8px; }
 /* V6: bill-draft calendar tiles (Nov 25 – Dec 2). Five tiles in a row on
    desktop; they wrap to three-across on phones. Every tile is one
    min-width:0 grid child so nothing can push the strip wider than 390px. */
 .cal-tiles { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; margin: 2px 0 8px; }
-.cal-tile { min-width: 0; display: flex; flex-direction: column; gap: 1px; background: var(--bg); border: 1px solid var(--border); border-radius: 8px; padding: 6px 8px; font-size: 0.78rem; line-height: 1.45; }
+.cal-tile { min-width: 0; display: flex; flex-direction: column; gap: 1px; background: var(--bg); border: 1px solid var(--border); border-radius: 8px; padding: 6px 6px; font-size: 0.72rem; line-height: 1.45; }
 .cal-tile b { font-size: 0.82rem; }
 .cal-tile span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .cal-eod { font-weight: 700; }
 .floor-ok { color: var(--teal); font-style: normal; font-weight: 700; }
 .tile-pay { align-self: flex-start; margin-top: 3px; border: 1px solid var(--border); background: var(--card); color: var(--text); border-radius: 999px; padding: 2px 9px; font: inherit; font-size: 0.78rem; font-weight: 700; cursor: pointer; }
 .tile-pay.paid { background: var(--teal-soft); color: var(--teal); border-color: var(--teal); }
-.strip-floor { margin: 2px 0 0; font-size: 0.8rem; color: var(--muted); }
+.strip-floor { margin: 2px 0 0; font-size: 0.82rem; color: var(--muted); }
 .split-check { margin: 2px 0 1px 54px; padding: 4px 8px; background: var(--bg); border: 1px solid var(--border); border-left: 3px solid var(--teal); border-radius: 6px; font-size: 0.8rem; line-height: 1.5; }
 /* V6: the strip must end at <= 785px, so its rows and actions are tighter
    than the rest of the app — the register rows lose 3px of padding each
    and the actions sit 4px closer to the split check. */
 .strip-card .reg-row { padding: 2px 0; }
-.recon-bar { font-size: 11px; line-height: 1.45; color: var(--muted); background: var(--bg); border: 1px solid var(--border); border-radius: 6px; padding: 3px 8px; margin: 2px 0 6px; }
+.recon-bar { font-size: 12px; line-height: 1.45; color: var(--muted); background: var(--bg); border: 1px solid var(--border); border-radius: 6px; padding: 3px 8px; margin: 2px 0 6px; }
 .recon-bar b { color: var(--ink); }
 .recon-bar b.good { color: var(--teal); }
 .reg-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
@@ -331,15 +371,28 @@ button.cal-bill { border: 0; cursor: pointer; font: inherit; text-align: left; w
 @media (max-width: 640px) {
   .cal-tiles { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .split-check { margin-left: 0; }
+  /* V8: mobile debt proof — larger KPI values and headings, stronger
+     card borders so the phone shot reads at thumbnail scale. */
+  .debt-kpi .kpi-num { font-size: 22px; }
+  .route-analytics .page-head h1 { font-size: 19px; }
+  .card, .debt-kpi, .debt-card { border: 1px solid #D6CFC2; box-shadow: 0 1px 4px rgba(93, 78, 55, 0.12); }
 }
+[data-theme="dark"] .card, [data-theme="dark"] .debt-kpi, [data-theme="dark"] .debt-card { border-color: var(--border); }
 .strip-chip { border: 1px solid var(--border); background: var(--bg); color: var(--text); border-radius: 999px; padding: 4px 10px; font: inherit; font-size: 0.8rem; font-weight: 600; cursor: pointer; }
 .strip-chip.paid { background: var(--teal-soft); color: var(--teal); border-color: var(--teal); }
 .strip-link { margin: 4px 0 0; font-weight: 700; }
 .strip-link a { color: var(--teal); text-decoration: none; }
-.reg-row { display: flex; align-items: center; gap: 10px; padding: 6px 0; border-top: 1px solid var(--border); }
+.reg-row { display: flex; align-items: center; gap: 8px; padding: 6px 0; border-top: 1px solid var(--border); }
 .reg-row:first-of-type { border-top: 0; }
 .reg-date { color: var(--muted); font-size: 0.8rem; width: 44px; flex: none; }
 .reg-payee { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+/* V8: the sidebar narrows the register column, so the split rows'
+   payees ("Target · Split: Groceries + Clothing ✓") truncated mid-word.
+   A slightly smaller payee font, a narrower date column, tighter gaps
+   and a slimmer status pill buy back the ~30px the longest row needs. */
+.strip-card .reg-date { width: 38px; font-size: 0.75rem; white-space: nowrap; }
+.strip-card .reg-payee { font-size: 0.9rem; }
+.strip-card .reg-row .pill-btn { padding: 3px 8px; }
 .reg-row .num { font-variant-numeric: tabular-nums; white-space: nowrap; }
 .strip-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 6px; }
 
@@ -367,7 +420,6 @@ button.cal-bill { border: 0; cursor: pointer; font: inherit; text-align: left; w
   .drawer .header-search { display: block; width: 100%; margin-top: 10px; }
   main { padding: 10px 10px 16px; }
   .kpi-grid { grid-template-columns: repeat(2, 1fr); gap: 8px; }
-  .kpi-value { font-size: 1.25rem; }
   .pace-row { grid-template-columns: 96px 1fr 92px 56px; }
   .alloc-list { grid-template-columns: 1fr; }
   .alloc-row { grid-template-columns: 1fr auto 84px; }
@@ -417,8 +469,28 @@ button.cal-bill { border: 0; cursor: pointer; font: inherit; text-align: left; w
   .trim-note { display: none; }
   .debt-cards:not(.vaults) .debt-card p:not(.debt-big) { display: none; }
   .route-analytics .page-head .muted { display: none; }
-  .route-analytics .page-head h1 { font-size: 1.2rem; }
+  .route-analytics .page-head h1 { font-size: 19px; }
   .latest-strip { grid-template-columns: 1fr 1fr; }
   .cal td { height: 44px; }
   .action-strip { flex-direction: column; align-items: flex-start; gap: 8px; }
+}
+
+/* V8: mobile debt compaction (must sit after the 768px block: equal
+   specificity, so later wins). The 22px debt KPI values and 19px headings
+   cost ~10px above the fold; these claw it back so the schedule card's
+   first row still ends at <= 800px on the 390x844 shot. */
+@media (max-width: 640px) {
+  .debt-kpi { padding: 4px 10px; }
+  .debt-kpis { gap: 4px; margin-bottom: 2px; }
+  .route-analytics .page-head { margin-bottom: 4px; }
+  .route-analytics .subtabs { margin-bottom: 6px; }
+  .sched-card .debt-row { padding: 7px 0; }
+}
+
+/* V8: on desktop the content sits right of the fixed 204px sidebar. This
+   rule must come after the base `main` / `.foot` `margin: 0 auto` rules
+   above, or the shorthand resets margin-left to 0 and the sidebar covers
+   the first 204px of every page (caught on the V8 screenshots). */
+@media (min-width: 901px) {
+  main, .foot { margin-left: 204px; }
 }

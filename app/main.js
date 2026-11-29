@@ -50,20 +50,36 @@ function route() {
 
 function renderHeader() {
   const lang = state.lang;
-  const nav = [['/', t(lang, 'navOverview')], ['/envelopes', t(lang, 'navEnvelopes')], ['/analytics', t(lang, 'navAnalytics')], ['/ledger', t(lang, 'navLedger')], ['/audit', t(lang, 'navAudit')]];
-  const r = route();
-  const links = nav.map(([href, label]) => `<a href="#${href}" class="${(href === '/' ? r === 'home' : r === href.slice(1)) ? 'on' : ''}">${esc(label)}</a>`).join('');
-  return `<header class="topbar">
-    <a class="brand" href="#/"><span class="brand-mark">A</span><span class="brand-name">AlderLedger</span><span class="brand-sub">${esc(t(lang, 'tagline'))}</span></a>
-    <select class="month-select" data-action="month" aria-label="Month">${MONTHS.map((m) => `<option value="${m.key}"${m.key === state.month ? ' selected' : ''}>${m.label}</option>`).join('')}</select>
-    <nav class="tabs">${links}</nav>
-    <input class="header-search" type="search" placeholder="${esc(t(lang, 'searchPh'))}" data-input="header-search" aria-label="Search ledger">
-    <button class="icon-btn" data-action="theme" aria-label="Toggle dark mode">${state.theme === 'dark' ? '☀️' : '🌙'}</button>
-    <button class="icon-btn" data-action="lang" aria-label="Toggle language">${lang === 'en' ? 'ID' : 'EN'}</button>
-    <button class="btn btn-primary" data-action="add-entry">${esc(t(lang, 'addEntry'))}</button>
+  const path = (location.hash.replace(/^#/, '') || '/');
+  // The sidebar's eight plain-language links, every one a real route or
+  // sub-route — Money Guides and Bills & Audit land on #/audit and scroll
+  // to their section (see scrollToPayday / scrollToGuides).
+  const sideNav = [['#/', 'sideOverview'], ['#/envelopes', 'sideEnvelopes'], ['#/analytics', 'sideCashflow'], ['#/analytics/debt', 'sideDebt'], ['#/analytics/goals', 'sideGoals'], ['#/ledger', 'sideLedger'], ['#/audit/payday', 'sideBills'], ['#/audit/guides', 'sideGuides']];
+  const isOn = (href) => {
+    if (href === '#/') return path === '/';
+    if (href === '#/analytics') return path === '/analytics' || path === '/analytics/variance';
+    if (href === '#/audit/payday') return path === '/audit' || path === '/audit/payday';
+    return path === href.slice(1);
+  };
+  const sideLinks = sideNav.map(([href, key]) => `<a href="${href}" class="${isOn(href) ? 'on' : ''}">${esc(t(lang, key))}</a>`).join('');
+  const monthOpts = MONTHS.map((m) => `<option value="${m.key}"${m.key === state.month ? ' selected' : ''}>${m.label}</option>`).join('');
+  return `<aside class="sidebar">
+    <a class="brand" href="#/"><span class="brand-mark">A</span><span class="brand-name">AlderLedger</span></a>
+    <p class="brand-sub-side">Alder Household · Maya &amp; Jordan</p>
+    <select class="month-select" data-action="month" aria-label="Month">${monthOpts}</select>
+    <nav class="side-nav">${sideLinks}</nav>
+    <div class="side-foot">
+      <input class="header-search" type="search" placeholder="${esc(t(lang, 'searchPh'))}" data-input="header-search" aria-label="Search ledger">
+      <button class="btn btn-primary side-add" data-action="add-entry">${esc(t(lang, 'addEntry'))}</button>
+      <div class="side-toggles"><button class="btn" data-action="theme">${state.theme === 'dark' ? '☀️ Light' : '🌙 Dark'}</button><button class="btn" data-action="lang">${lang === 'en' ? 'ID' : 'EN'}</button></div>
+    </div>
+  </aside>
+  <header class="topbar">
+    <a class="brand" href="#/"><span class="brand-mark">A</span><span class="brand-name">AlderLedger</span><span class="brand-mobile">· Mobile</span></a>
+    <select class="month-select" data-action="month" aria-label="Month">${monthOpts}</select>
     <button class="menu-btn" data-action="menu" aria-label="Menu">☰ ${esc(t(lang, 'menu'))}</button>
   </header>
-  <div class="drawer${state.menuOpen ? ' open' : ''}"><nav>${links}</nav><input class="header-search" type="search" placeholder="${esc(t(lang, 'searchPh'))}" data-input="header-search" aria-label="Search ledger"><div class="drawer-btns"><button class="btn" data-action="theme">${state.theme === 'dark' ? '☀️ Light' : '🌙 Dark'}</button><button class="btn" data-action="lang">${lang === 'en' ? 'Bahasa Indonesia' : 'English'}</button><button class="btn btn-primary" data-action="add-entry">${esc(t(lang, 'addEntry'))}</button></div></div>`;
+  <div class="drawer${state.menuOpen ? ' open' : ''}"><nav>${sideLinks}</nav><input class="header-search" type="search" placeholder="${esc(t(lang, 'searchPh'))}" data-input="header-search" aria-label="Search ledger"><div class="drawer-btns"><button class="btn" data-action="theme">${state.theme === 'dark' ? '☀️ Light' : '🌙 Dark'}</button><button class="btn" data-action="lang">${lang === 'en' ? 'Bahasa Indonesia' : 'English'}</button><button class="btn btn-primary" data-action="add-entry">${esc(t(lang, 'addEntry'))}</button></div></div>`;
 }
 
 function render() {
@@ -206,6 +222,7 @@ document.addEventListener('click', (ev) => {
   else if (action === 'move48') { state.user.moved48 = true; saveUser(); render(); }
   else if (action === 'group') { state.groupFilter = el.dataset.group; state.ledgerGroup = el.dataset.group; render(); }
   else if (action === 'env-select') { state.selectedEnv = el.dataset.env; render(); }
+  else if (action === 'ledger-env' && el.dataset.env) { state.ledgerEnv = el.dataset.env; }
   else if (action === 'env-adj') {
     ev.stopPropagation();
     const key = `${state.month}:${el.dataset.env}`;
@@ -359,7 +376,15 @@ function scrollToPayday() {
   }
 }
 
-window.addEventListener('hashchange', () => { state.menuOpen = false; render(); window.scrollTo(0, 0); scrollToPayday(); });
+function scrollToGuides() {
+  if (location.hash.includes('guides')) {
+    const el = document.getElementById('guides');
+    if (el) el.scrollIntoView();
+  }
+}
+
+window.addEventListener('hashchange', () => { state.menuOpen = false; render(); window.scrollTo(0, 0); scrollToPayday(); scrollToGuides(); });
 
 render();
 scrollToPayday();
+scrollToGuides();

@@ -90,8 +90,12 @@ function registerStrip(state, s, audit) {
     // The expanded Corner Market row drops the "· Balanced $0.00 ✓" from
     // its sub-line — the split check directly below it carries the full
     // balance, and the long sub would otherwise truncate with "…".
+    // Other split rows keep a short "✓" instead of the full balance text:
+    // at the sidebar width the full "· Balanced $0.00 ✓" truncates
+    // mid-word, while the Corner Market split check below still shows the
+    // complete "Balanced $0.00 ✓" for the register.
     const sub = x.splits
-      ? (x === corner ? `Split: ${x.splits.map((sp) => shortEnv(sp.envelope)).join(' + ')}` : `Split: ${x.splits.map((sp) => shortEnv(sp.envelope)).join(' + ')} · Balanced $0.00 ✓`)
+      ? (x === corner ? `Split: ${x.splits.map((sp) => shortEnv(sp.envelope)).join(' + ')}` : `Split: ${x.splits.map((sp) => shortEnv(sp.envelope)).join(' + ')} ✓`)
       : esc(envName(x.envelope));
     return `<div class="reg-row"><span class="reg-date">${dLabel(x.date)}</span><span class="reg-payee"><b>${esc(x.payee)}</b> <span class="muted">· ${sub}</span></span><b class="num">${fmt(x.amount)}</b><button class="pill-btn status-pill${x.status === 'scheduled' ? ' scheduled' : ''}" data-action="txn-status" data-id="${x.id}" title="Click to toggle cleared / scheduled">${x.status === 'scheduled' ? 'Scheduled' : 'Cleared ✓'}</button></div>`;
   };
