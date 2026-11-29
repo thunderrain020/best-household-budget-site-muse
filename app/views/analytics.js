@@ -113,7 +113,7 @@ function registerStrip(state, s, audit) {
         <p class="strip-floor">Window low <b>${fmt(lowEod)}</b> (${esc(lowDay)}) · $1,000 floor · <b class="${floorOk ? 'good' : 'bad'}">${floorOk ? 'PASS ✓' : 'BELOW — check'}</b></p>
         <p class="strip-link"><a href="#/audit">${audit ? `${audit.passed}/${audit.total} Audit ${auditOk ? 'PASS ✓' : '— check'}` : 'Audit'} · Full 30-Day Calendar →</a></p>
       </div>
-      <div><div class="reg-head"><h3>Split-receipt register</h3><div class="reg-filters">${chip('all', `All (${s.txns.length})`)}${chip('cleared', 'Cleared')}${chip('scheduled', 'Scheduled')}${chip('split', 'Split')}</div></div>
+      <div><div class="reg-head"><h3>Split-receipt register</h3><div class="reg-filters">${chip('all', `All (${s.txns.length})`)}${chip('cleared', 'Cleared')}${chip('scheduled', 'Scheduled')}${chip('split', 'Split')}${filter !== 'all' ? `<button class="reg-chip clear" data-action="strip-filter" data-filter="all" title="Show all register rows">Clear</button>` : ''}</div></div>
         ${regRows}
         ${splitCheck}
         <div class="strip-actions"><button class="btn btn-sm" data-action="export" data-kind="csv">Download CSV</button><button class="btn btn-sm" data-action="export" data-kind="json">JSON</button><a class="btn btn-sm btn-primary" href="#/ledger">+ Split Receipt</a></div>

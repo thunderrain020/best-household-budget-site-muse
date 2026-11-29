@@ -65,7 +65,7 @@ function renderHeader() {
   const monthOpts = MONTHS.map((m) => `<option value="${m.key}"${m.key === state.month ? ' selected' : ''}>${m.label}</option>`).join('');
   return `<aside class="sidebar">
     <a class="brand" href="#/"><span class="brand-mark">A</span><span class="brand-name">AlderLedger</span></a>
-    <p class="brand-sub-side">Alder Household · Maya &amp; Jordan</p>
+    <p class="brand-sub-side">Maya &amp; Jordan's Money Book</p>
     <select class="month-select" data-action="month" aria-label="Month">${monthOpts}</select>
     <nav class="side-nav">${sideLinks}</nav>
     <div class="side-foot">
@@ -80,6 +80,15 @@ function renderHeader() {
     <button class="menu-btn" data-action="menu" aria-label="Menu">☰ ${esc(t(lang, 'menu'))}</button>
   </header>
   <div class="drawer${state.menuOpen ? ' open' : ''}"><nav>${sideLinks}</nav><input class="header-search" type="search" placeholder="${esc(t(lang, 'searchPh'))}" data-input="header-search" aria-label="Search ledger"><div class="drawer-btns"><button class="btn" data-action="theme">${state.theme === 'dark' ? '☀️ Light' : '🌙 Dark'}</button><button class="btn" data-action="lang">${lang === 'en' ? 'Bahasa Indonesia' : 'English'}</button><button class="btn btn-primary" data-action="add-entry">${esc(t(lang, 'addEntry'))}</button></div></div>`;
+}
+
+function renderBottomTabs(r) {
+  // V11 fix 5: fixed bottom-tab bar on phones (<=900px) — the five top
+  // routes, active tab in navy. Hidden on desktop (see .bottom-tabs).
+  const lang = state.lang;
+  const tabs = [['#/', 'tabOverview', 'home'], ['#/envelopes', 'tabEnvelopes', 'envelopes'], ['#/analytics', 'tabAnalytics', 'analytics'], ['#/ledger', 'tabLedger', 'ledger'], ['#/audit', 'tabAudit', 'audit']];
+  const links = tabs.map(([href, key, name]) => `<a href="${href}" class="${r === name ? 'on' : ''}">${esc(t(lang, key))}</a>`).join('');
+  return `<nav class="bottom-tabs" aria-label="Mobile navigation">${links}</nav>`;
 }
 
 function render() {
@@ -99,7 +108,7 @@ function render() {
     : r === 'analytics' ? renderAnalytics(state, s, audit)
     : r === 'ledger' ? renderLedger(state, s)
     : renderAudit(state, s, audit);
-  app.innerHTML = renderHeader() + `<main class="route-${r}">${body}</main><footer class="foot"><span>AlderLedger · 100% offline · zero build · all figures computed from one reconciled ledger</span><span>Snapshot Fri 20 Nov 2026 · Audit ${audit.passed}/${audit.total} PASS · <a href="#/audit">Methodology [1]–[6]</a></span></footer>`;
+  app.innerHTML = renderHeader() + `<main class="route-${r}">${body}</main><footer class="foot"><span>AlderLedger · 100% offline · zero build · all figures computed from one reconciled ledger</span><span>Snapshot Fri 20 Nov 2026 · Audit ${audit.passed}/${audit.total} PASS · <a href="#/audit">Methodology [1]–[6]</a></span></footer>` + renderBottomTabs(r);
 }
 
 // ---- Exports ----------------------------------------------------------
