@@ -113,7 +113,7 @@ function registerStrip(state, s, audit) {
         <p class="strip-floor">Window low <b>${fmt(lowEod)}</b> (${esc(lowDay)}) · $1,000 floor · <b class="${floorOk ? 'good' : 'bad'}">${floorOk ? 'PASS ✓' : 'BELOW — check'}</b></p>
         <p class="strip-link"><a href="#/audit">${audit ? `${audit.passed}/${audit.total} Audit ${auditOk ? 'PASS ✓' : '— check'}` : 'Audit'} · Full 30-Day Calendar →</a></p>
       </div>
-      <div><div class="reg-head"><h3>Split-receipt register</h3><div class="reg-filters">${chip('all', `All (${s.txns.length})`)}${chip('cleared', 'Cleared')}${chip('scheduled', 'Scheduled')}${chip('split', 'Split')}</div></div>
+      <div><div class="reg-head"><h3>Split-receipt register</h3><div class="reg-filters">${chip('all', `All (${s.txns.length})`)}${chip('cleared', 'Cleared')}${chip('scheduled', 'Scheduled')}${chip('split', 'Split')}${filter !== 'all' ? `<button class="reg-chip clear" data-action="strip-filter" data-filter="all" title="Show all register rows">Clear</button>` : ''}</div></div>
         ${regRows}
         ${splitCheck}
         <div class="strip-actions"><button class="btn btn-sm" data-action="export" data-kind="csv">Download CSV</button><button class="btn btn-sm" data-action="export" data-kind="json">JSON</button><a class="btn btn-sm btn-primary" href="#/ledger">+ Split Receipt</a></div>
@@ -226,7 +226,7 @@ export function renderAnalytics(state, s, audit) {
       <p class="fineprint">Vaults are the irregular bills the Sinking Funds envelope pre-funds, so a $310 premium or a $2,000 trip never lands as a surprise. Holiday Travel is behind: its $760/mo need is bigger than its $120/mo share — top it up from Fun or move the trip.</p></section>`;
   }
   return `
-  <section class="page-head"><h1>${esc(t(lang, 'analyticsTitle'))}</h1><p class="muted">${state.month === '2026-11' ? 'November 2026 · to 20 Nov' : 'Closed month'} · all figures from the same ledger as Overview</p></section>
+  <section class="page-head"><h1>${esc(t(lang, 'analyticsTitle'))}</h1><p class="muted page-sub">${state.month === '2026-11' ? 'November 2026 · to 20 Nov' : 'Closed month'} · all figures from the same ledger as Overview</p></section>
   ${tabBar}
   ${body}`;
 }

@@ -14,13 +14,15 @@ ledger for a real household month (November 2026, snapshot Fri 20 Nov).
 spending, $1,840 of saving and extra debt payment, $0 unassigned — and
 then proves the plan against the ledger, the bills and the debts:
 
-- **Overview** — 8 headline KPIs with 6-month sparklines and MoM deltas,
-  a live action strip (Dining is $48 over plan — one click moves $48
-  from Fun and the plan is whole again), a cash-flow allocation strip
-  with 50/30/20 guide markers, envelope pace bars with day-20 ticks and
-  −/+ $25 quick-adjust, a 30-day checking cushion curve with milestone
-  annotations, upcoming bills with working Mark Paid buttons, and the
-  latest spending.
+- **Overview** — "Maya & Jordan's Money Book — November 2026", 4
+  plain-language KPIs ($71/day safe-to-spend, $4,565 spent, $412 bills
+  due, $1,380 saved), a single-line Do This Next strip (Dining is $48
+  over plan — one click moves $48 from Fun and the plan is whole again;
+  Bills $412 → and Holiday $760 left → are computed live), a cash-flow
+  allocation strip with 50/30/20 guide markers, envelope pace bars with
+  day-20 ticks and −/+ $25 quick-adjust, a 30-day checking cushion curve
+  with milestone annotations, upcoming bills with working Mark Paid
+  buttons, and the latest spending.
 - **Envelopes & Compare** — editable 50/30/20 allocator with an
   Apply 50/30/20 Split button and Add Category form, a selected-envelope
   detail card (Rank · Spend #X of N, 3-month sparkline, pace status),
@@ -40,6 +42,29 @@ then proves the plan against the ledger, the bills and the debts:
   reconciliation ($412 still due before 30 Nov), debt math and 12-month
   continuity — plus a November bills calendar and the numbered
   methodology [1]–[6].
+
+## V12 — Household Money Book (built on V9)
+
+V12 is the last version, built from V9 (the best version: 13W–4D–1L in
+head-to-head judging) to fix its one double loss and four draws without
+giving back any V9 win. Deep Ledger Navy (`#1B3644`) + Hearth Amber
+(`#B45309`) on Warm Cream Linen (`#F9F7F2`); the partner-split
+reconciliation moved from the envelope card into the Overview subtitle;
+the 3-month category note ("over plan by $48 this month") lives on
+Envelopes & Compare only, never on Overview; the mobile debt tab keeps
+V9's legible type (13px rows) with a fixed 52px bottom-tab bar and a
+roomy first schedule row; the split-receipt register gains a Clear
+filter chip; the Add Category input is unclipped. Two ideas were
+deliberately NOT built: extra Overview KPI cards / trend notes, and
+benchmark-comparison tables — both had cost wins in earlier versions.
+
+Verified in this session: 0 console/page/network errors on all 5 routes
+at 1280×800 and 390×844; audit 12/12 PASS on all 3 months; Overview
+panels end 741/696px, Envelopes 7th ranked row ends 787px, Analytics
+strip ends 772px, mobile first schedule row ends 761px (above the
+52px bottom bar); debt-curve Minimums pill clearance 14.0 SVG units;
+screenshots 1280×800 ×3 + 390×844 at 1x DPR, each ≤ 262,144 bytes;
+dossier.json sha256 identical across two runs.
 
 ## How it is built
 

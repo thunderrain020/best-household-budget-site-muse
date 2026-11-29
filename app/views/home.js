@@ -4,14 +4,23 @@
 // latest spending. Every number comes from buildSummary() for the
 // selected month.
 
-import { ENVELOPES, SNAPSHOT, GOALS, CUSHION, fmt, pct, envById } from '../data.js';
+import { ENVELOPES, SNAPSHOT, GOALS, CUSHION, INCOME, fmt, pct, envById } from '../data.js';
 import { allocationStrip, cushionChart, sixMonthChart } from '../charts.js';
 import { t } from '../i18n.js';
 
 const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;');
 
-function kpi(label, value, sub, pill, hero) {
-  return `<article class="kpi${hero ? ' kpi-hero' : ''}"><div class="kpi-top"><span class="kpi-label">${esc(label)}</span>${pill ? `<span class="pill">${esc(pill)}</span>` : ''}</div><div class="kpi-value">${value}</div><div class="kpi-sub">${sub}</div></article>`;
+// Full month names for the Overview's Money Book title ("November 2026",
+// not the short "Nov 2026" the month selector shows).
+const MONTH_FULL = {
+  en: { '2026-09': 'September 2026', '2026-10': 'October 2026', '2026-11': 'November 2026' },
+  id: { '2026-09': 'September 2026', '2026-10': 'Oktober 2026', '2026-11': 'November 2026' },
+};
+
+// V12 fix 8: KPI meta is unbordered text, not a bordered pill — only real
+// interactive buttons wear borders. metaGood (teal) marks a positive state.
+function kpi(label, value, sub, meta, hero, metaGood) {
+  return `<article class="kpi${hero ? ' kpi-hero' : ''}"><div class="kpi-top"><span class="kpi-label">${esc(label)}</span>${meta ? `<span class="kpi-meta${metaGood ? ' good' : ''}">${esc(meta)}</span>` : ''}</div><div class="kpi-value">${value}</div><div class="kpi-sub">${sub}</div></article>`;
 }
 
 export function renderHome(state, s, audit) {
@@ -29,22 +38,24 @@ export function renderHome(state, s, audit) {
   const holiday = GOALS[1];
   const holidayLeft = holiday.target - holiday.balance;
   const step1 = over
-    ? `<span class="action-step">Dining +${fmt(dining)} over <button class="btn btn-sm" data-action="move48">${t(lang, 'moveBtn')}</button></span>`
+    ? `<span class="action-step">Dining +${fmt(dining)} over <button class="btn btn-sm action-cta" data-action="move48">${t(lang, 'moveBtn')}</button></span>`
     : moved ? `<span class="action-step">✓ Dining balanced (+$48)</span>`
     : state.month === '2026-11' ? `<span class="action-step">Every envelope is inside its plan to 20 Nov.</span>`
     : `<span class="action-step">Every envelope is inside its plan.</span>`;
+  // V12 fix 6: the next-step amounts live inside the links themselves
+  // (Bills $412 →, Holiday $760 left →) — computed from the month's
+  // figures — and the shorter Holiday link pays for the longer Bills
+  // link, so the strip stays on its exact single 49px line.
   const step2 = nextBill
-    ? `<span class="action-step">Next bill: ${esc(nextBill.name.split(' — ')[0])} ${fmt(nextBill.amount)} (${Number(nextBill.due.slice(8, 10))} Nov) <a href="#/audit/payday"><b>Bills →</b></a></span>` : '';
+    ? `<span class="action-step">Next bill: ${esc(nextBill.name.split(' — ')[0])} ${fmt(nextBill.amount)} (${Number(nextBill.due.slice(8, 10))} Nov) <a href="#/audit/payday"><b>Bills ${fmt(s.billsDue)} →</b></a></span>` : '';
   const step3 = holidayLeft > 0
-    ? `<span class="action-step">Holiday: ${fmt(holidayLeft)} to go (5 Dec) <a href="#/analytics/goals"><b>Goals →</b></a></span>` : '';
+    ? `<span class="action-step"><a href="#/analytics/goals"><b>Holiday ${fmt(holidayLeft)} left →</b></a></span>` : '';
   const action = `<span class="action-dot"></span><b>${t(lang, 'doNext')}:</b>&nbsp;${step1}${step2}${step3}`;
   const pace = SNAPSHOT.day / SNAPSHOT.daysInMonth;
   const spendEnvs = s.envelopes.filter((e) => !e.savings);
   // The overview shows the six biggest envelopes; the full sixteen live
   // on the Envelopes page, with the same −/+ controls.
   const shown = (state.groupFilter === 'All' ? spendEnvs : spendEnvs.filter((e) => e.group === state.groupFilter)).sort((a, b) => s.spent[b.id] - s.spent[a.id]).slice(0, 6);
-  const highest = [...spendEnvs].sort((a, b) => s.spent[b.id] - s.spent[a.id])[0];
-  const bestCushion = [...spendEnvs].sort((a, b) => (s.planned[b.id] - s.spent[b.id]) - (s.planned[a.id] - s.spent[a.id]))[0];
   const bars = shown.map((e) => {
     const ratio = s.planned[e.id] ? s.spent[e.id] / s.planned[e.id] : 0;
     const overCls = ratio > 1 ? 'over' : ratio > 0.9 ? 'warm' : '';
@@ -65,10 +76,23 @@ export function renderHome(state, s, audit) {
   // V9 fix 4: plain-language household guidance, computed live. fmt()
   // rounds $70.90 to $71; flexibleRemaining is $709 over 10 days left.
   const safeVal = closed ? '—' : `${fmt(s.safePerDay)}<span class="kpi-unit"> / day</span>`;
-  const safeSub = closed ? `${t(lang, 'monthClosed')} · saved ${fmt(s.transferTotal)}` : moved ? `On track · ${fmt(s.flexibleRemaining)} left for ${SNAPSHOT.daysLeft} days` : `Spend up to ${fmt(s.safePerDay)}/day and still pay all bills`;
+  const safeSub = closed ? `${t(lang, 'monthClosed')} · saved ${fmt(s.transferTotal)}` : moved ? `On track · ${fmt(s.flexibleRemaining)} left for ${SNAPSHOT.daysLeft} days` : `You can spend ${fmt(s.safePerDay)}/day for ${SNAPSHOT.daysLeft} days`;
+  // V12 fix 4: the partner-split recon line moves out of the left card and
+  // up into the Overview subtitle, so the card declutters and the line is
+  // still visible. Only November has a pending source; other months show
+  // no recon line (same guard as allocationStrip).
+  const pending = s.expected - s.incomeReceived;
+  const pendSrc = INCOME[state.month] ? INCOME[state.month].sources.find((x) => x.pending) : null;
+  const recvSrcs = INCOME[state.month] ? INCOME[state.month].sources.filter((x) => !x.pending) : [];
+  const firstName = (n) => n.includes('Maya') ? 'Maya' : n.includes('Jordan') ? 'Jordan' : n.split(' — ')[0];
+  const reconLine = pending > 0 && pendSrc
+    ? `${recvSrcs.map((x) => `${firstName(x.name)} ${fmt(x.amount)}`).join(' + ')} + ${fmt(pending)} ${pendSrc.name.split(' — ')[0]} = ${fmt(s.expected)} plan`
+    : '';
   const unassigned = s.expected - s.plannedSpend - s.plannedSave;
   const nextBillSub = nextBill ? `${billsDue.length} bills · next ${esc(nextBill.name.split(' — ')[0])} ${fmt(nextBill.amount)} (${Number(nextBill.due.slice(8, 10))} Nov)` : 'All bills paid ✓';
+  const monthFull = (MONTH_FULL[lang] && MONTH_FULL[lang][state.month]) || state.month;
   return `
+  <header class="page-head overview-head"><h1>${esc(t(lang, 'overviewTitle'))} — ${esc(monthFull)}</h1></header>
   <section class="action-strip"><div class="action-text">${action}</div>
     <a class="audit-pill" href="#/audit" title="${esc(t(lang, 'auditOpen'))}"><b>${audit.passed}/${audit.total}</b> ${esc(t(lang, 'auditPass'))} ✓</a>
   </section>
@@ -76,16 +100,15 @@ export function renderHome(state, s, audit) {
     ${kpi(t(lang, 'kpiSafe'), safeVal, safeSub, closed ? '' : (moved ? `${fmt(s.flexibleRemaining)} · ${SNAPSHOT.daysLeft} days left` : `${SNAPSHOT.daysLeft} days left`), true)}
     ${kpi(t(lang, 'kpiSpentVs'), fmt(s.expenseTotal), `of ${fmt(s.incomeReceived)} received · ${fmt(s.expected)} plan`, `${pct(s.incomeReceived ? s.expenseTotal / s.incomeReceived : 0)} spent`)}
     ${kpi(t(lang, 'kpiBills'), fmt(s.billsDue), nextBillSub, billsDue.length ? 'before 30 Nov' : '✓ all paid')}
-    ${kpi(t(lang, 'kpiSavedBal'), fmt(s.transferTotal), `${pct(s.savingsRate)} saved · ${s.runwayMonths.toFixed(1)} mo emergency fund`, unassigned === 0 ? 'Every $1 assigned ✓' : fmt(unassigned) + ' unassigned')}
+    ${kpi(t(lang, 'kpiSavedBal'), fmt(s.transferTotal), `${pct(s.savingsRate)} saved · ${s.runwayMonths.toFixed(1)} mo emergency fund`, unassigned === 0 ? 'Every $1 assigned ✓' : fmt(unassigned) + ' unassigned', false, unassigned === 0)}
   </section>
-  <p class="fineprint">* November is open — ${esc(t(lang, 'snapshot'))}.</p>
+  <p class="fineprint">* November is open — ${esc(t(lang, 'snapshot'))}${reconLine ? ` · ${reconLine}` : ''}.</p>
   <section class="grid-2">
     <div class="card">
       <div class="card-head"><h2>${esc(t(lang, 'cashflow'))}</h2>
         <div class="pills">${['All', 'Needs', 'Wants', 'Savings & Debt'].map((g) => `<button class="pill-btn${state.groupFilter === g ? ' on' : ''}" data-action="group" data-group="${g}">${esc(t(lang, g === 'All' ? 'all' : g === 'Needs' ? 'needs' : g === 'Wants' ? 'wants' : 'savings'))}</button>`).join('')}</div>
       </div>
       ${allocationStrip(s)}
-      <div class="chips"><span class="chip">${esc(t(lang, 'highestSpend'))}: <b>${esc(highest.name)} ${fmt(s.spent[highest.id])}</b></span><span class="chip">${esc(t(lang, 'bestCushion'))}: <b>${esc(bestCushion.name)} ${fmt(s.planned[bestCushion.id] - s.spent[bestCushion.id])} left</b></span></div>
       <div class="pace-list">${bars}</div>
       ${selDetail}
       <p class="fineprint">− / + moves the plan $25 · tick = day 20 of 30 · <a href="#/envelopes">All 16 envelopes →</a></p>
@@ -100,7 +123,7 @@ export function renderHome(state, s, audit) {
       ${billsHtml}
     </div>
   </section>
-  <section class="card">
+  <section class="card latest-card">
     <div class="card-head"><h2>${esc(t(lang, 'latest'))}</h2><a href="#/ledger">Full ledger →</a></div>
     <div class="latest-strip">${latest}</div>
   </section>`;

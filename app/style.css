@@ -8,6 +8,7 @@
   --bg: #F9F7F2; --card: #FFFFFF; --border: #E2DACB;
   --ink: #1B1917; --muted: #6B655B; --faint: #A8A29A;
   --teal: #0F766E; --crimson: #BE123C; --amber: #B45309; --indigo: #4338CA;
+  --navy: #1B3644; --navy-soft: #E8EEF1;
   --teal-soft: #E6F4F2; --red-soft: #FDECEF; --amber-soft: #FDF3E3; --indigo-soft: #ECECFB;
   --shadow: 0 1px 3px rgba(93, 78, 55, 0.08);
   color-scheme: light;
@@ -15,6 +16,7 @@
 [data-theme="dark"] {
   --bg: #111715; --card: #18201D; --border: #2A332F;
   --ink: #EDEBE6; --muted: #A8B0A4; --faint: #6B7268;
+  --navy: #2D5A6E; --navy-soft: #17272E;
   --teal-soft: #0E2E2B; --red-soft: #3A1420; --amber-soft: #33240F; --indigo-soft: #1D1B4A;
   --shadow: 0 1px 3px rgba(0, 0, 0, 0.4);
   color-scheme: dark;
@@ -50,46 +52,47 @@ code { font-size: 0.85em; background: var(--bg); padding: 0 4px; border-radius: 
   .side-nav { display: flex; flex-direction: column; gap: 3px; }
   .side-nav a { padding: 8px 10px; border-radius: 8px; color: var(--muted); font-weight: 600; font-size: 0.9rem; }
   .side-nav a:hover { background: var(--bg); text-decoration: none; }
-  .side-nav a.on { background: var(--teal-soft); color: var(--teal); }
+  .side-nav a.on { background: var(--navy-soft); color: var(--navy); }
   .side-foot { margin-top: auto; display: flex; flex-direction: column; gap: 8px; }
   /* V9 fix 14: the sidebar search was stretching to ~80px tall; a crisp
      single-line 36px input, and the freed space goes to nav breathing room. */
   .side-foot .header-search { width: 100%; flex: 0 0 auto; height: 36px; }
   .side-add { width: 100%; }
   .side-toggles { display: flex; gap: 8px; }
-  .side-toggles .btn { flex: 1; }
+  /* V12 fix 9: Dark and ID · Bahasa sit cleanly on 1 line. */
+  .side-toggles .btn { flex: 1; padding: 6px 6px; font-size: 12px; white-space: nowrap; }
   /* NOTE: main/.foot margin-left lives at the end of this file, after the
      base `margin: 0 auto` rules — the shorthand would otherwise win. */
 }
 @media (max-width: 900px) {
   .sidebar { display: none; }
   .brand-mobile { display: inline; color: #fff; font-size: 0.85rem; font-weight: 600; }
-  /* High-contrast pine-teal mobile header so the phone shot pops on the sheet. */
-  .topbar { background: var(--teal); border-bottom-color: #0B5E57; }
+  /* High-contrast deep-navy mobile header so the phone shot pops on the sheet. */
+  .topbar { background: var(--navy); border-bottom-color: #16242E; }
   .topbar .brand-name { color: #fff; }
-  .topbar .brand-mark { background: #fff; color: var(--teal); }
+  .topbar .brand-mark { background: #fff; color: var(--navy); }
   .topbar .month-select { margin-left: auto; background: rgba(255, 255, 255, 0.16); border-color: rgba(255, 255, 255, 0.45); color: #fff; }
   .topbar .menu-btn { display: inline-block; background: transparent; border-color: rgba(255, 255, 255, 0.55); color: #fff; }
 }
 [data-theme="dark"] .sidebar { background: #18201D; border-right-color: var(--border); }
 .brand { display: flex; align-items: baseline; gap: 8px; color: var(--ink); flex: 0 0 auto; }
 .brand:hover { text-decoration: none; }
-.brand-mark { display: inline-flex; align-items: center; justify-content: center; width: 28px; height: 28px; border-radius: 8px; background: var(--teal); color: #fff; font-weight: 800; font-size: 1.05rem; align-self: center; }
+.brand-mark { display: inline-flex; align-items: center; justify-content: center; width: 28px; height: 28px; border-radius: 8px; background: var(--navy); color: #fff; font-weight: 800; font-size: 1.05rem; align-self: center; }
 .brand-name { font-family: 'Fraunces', 'Newsreader', Georgia, serif; font-weight: 700; font-size: 1.15rem; letter-spacing: -0.02em; }
 .brand-sub { font-size: 0.72rem; color: var(--muted); white-space: nowrap; }
 .month-select { border: 1px solid var(--border); background: var(--bg); border-radius: 8px; padding: 6px 8px; font-weight: 600; }
 .tabs { display: flex; gap: 2px; margin-left: 6px; }
 .tabs a { padding: 7px 8px; border-radius: 8px; color: var(--muted); font-weight: 600; font-size: 0.88rem; white-space: nowrap; }
 .tabs a:hover { background: var(--bg); text-decoration: none; }
-.tabs a.on { background: var(--teal-soft); color: var(--teal); }
+.tabs a.on { background: var(--navy-soft); color: var(--navy); }
 .header-search { flex: 1 1 120px; min-width: 90px; border: 1px solid var(--border); background: var(--bg); border-radius: 8px; padding: 7px 10px; }
 .icon-btn { border: 1px solid var(--border); background: var(--card); border-radius: 8px; padding: 6px 9px; font-size: 0.95rem; }
 .menu-btn { display: none; }
 .drawer { display: none; }
 .btn { border: 1px solid var(--border); background: var(--card); border-radius: 8px; padding: 7px 12px; font-weight: 600; font-size: 0.88rem; }
 .btn:hover { border-color: var(--teal); }
-.btn-primary { background: var(--teal); border-color: var(--teal); color: #fff; }
-.btn-primary:hover { background: #0D5C56; }
+.btn-primary { background: var(--navy); border-color: var(--navy); color: #fff; }
+.btn-primary:hover { background: #142A38; }
 .btn-sm { padding: 4px 9px; font-size: 0.8rem; }
 .btn-danger { color: var(--crimson); border-color: #F3C2CB; }
 .btn-row { display: flex; flex-wrap: wrap; gap: 8px; margin: 6px 0; }
@@ -102,6 +105,12 @@ main { max-width: 1240px; margin: 0 auto; padding: 16px 22px 20px; }
 .foot { max-width: 1240px; margin: 0 auto; padding: 0 16px 18px; display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; font-size: 0.78rem; color: var(--muted); }
 .page-head { margin: 2px 0 8px; display: flex; align-items: baseline; gap: 4px 12px; flex-wrap: wrap; }
 .page-head p { margin: 0; }
+/* V12 fix 1: the Overview's one-line Money Book title — compact on
+   purpose (17px, 6px below) so it costs 31px and the grid-2 panels
+   still end <= 760px; the margin trims on .kpi-grid / .pace-list /
+   .pace-detail below pay for it. */
+.overview-head { margin: 0 0 8px; }
+.overview-head h1 { font-size: 1.15rem; }
 .card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; box-shadow: var(--shadow); padding: 13px 16px; margin-bottom: 12px; }
 /* V9 fix 7: a hairline under each card head so sections separate cleanly.
    The strip card keeps its own tighter head (see .strip-card below) to
@@ -112,7 +121,7 @@ main { max-width: 1240px; margin: 0 auto; padding: 16px 22px 20px; }
    Envelopes page's ranked-table 7th row must end <= 800px — the three
    heads above it cannot each spend 10px, so Envelopes keeps the plain
    V8 head spacing. */
-.route-envelopes .card-head { margin-bottom: 8px; padding-bottom: 0; border-bottom: none; }
+.route-envelopes .card-head { margin-bottom: 4px; padding-bottom: 0; border-bottom: none; }
 [data-theme="dark"] .route-envelopes .card-head { border-bottom: none; }
 .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; align-items: start; }
 .grid-2 > *, .kpi-grid > * { min-width: 0; }
@@ -122,7 +131,7 @@ main { max-width: 1240px; margin: 0 auto; padding: 16px 22px 20px; }
 /* ---- Action strip + audit pill ---- */
 /* V9 fix 3: warm hearth-amber left accent on the action strip so the
    palette reads Warm Linen + Pine-Teal + Hearth Amber, not generic SaaS. */
-.action-strip { display: flex; align-items: center; justify-content: space-between; gap: 12px; background: #FDF6E7; border: 1px solid #EAD9B8; border-left: 4px solid #B45309; border-radius: 10px; padding: 6px 12px; margin-bottom: 10px; font-size: 12.5px; }
+.action-strip { display: flex; align-items: center; justify-content: space-between; gap: 12px; background: #FDF6E7; border: 1px solid #EAD9B8; border-left: 4px solid #B45309; border-radius: 10px; padding: 6px 12px; margin-bottom: 12px; font-size: 12.5px; }
 [data-theme="dark"] .action-strip { border-color: #4A3A1E; }
 /* V9 fix 2: the 3-step action bar — one pill per household move, each
    white-space: nowrap so no phrase ever breaks mid-dollar-amount. */
@@ -131,16 +140,25 @@ main { max-width: 1240px; margin: 0 auto; padding: 16px 22px 20px; }
 [data-theme="dark"] .action-step { background: rgba(255, 255, 255, 0.08); border-color: #4A3A1E; }
 .action-dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; background: var(--amber); margin-right: 6px; }
 .action-step .btn { flex: 0 0 auto; }
+/* V12 fix 6: the primary household move is a solid navy mini-CTA; the
+   Bills/Goals links are crisp navy links, not teal. */
+.action-step a { color: var(--navy); }
+.action-step .btn.action-cta { background: var(--navy); border-color: var(--navy); color: #fff; font-weight: 700; }
 .action-ok { color: var(--teal); font-weight: 800; margin-right: 6px; }
 .audit-pill { flex: 0 0 auto; background: var(--teal); color: #fff; border-radius: 999px; padding: 6px 12px; font-size: 0.85rem; font-weight: 600; white-space: nowrap; }
 .audit-pill:hover { text-decoration: none; background: #0D5C56; }
 
 /* ---- KPIs (V8: 4 large plain-language cards, no tiny sparklines) ---- */
-.kpi-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 4px; }
-.kpi { background: var(--card); border: 1px solid var(--border); border-radius: 12px; box-shadow: var(--shadow); padding: 14px 16px 12px; min-width: 0; }
+/* V12: breathing room redistributed from the removed highlight chips and
+   recon line (fix 4) — the Overview keeps its V9 fold composition, and
+   the 12px bottom margin (not V11's 24px) helps pay for the page-head. */
+.kpi-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 12px; }
+.kpi { background: var(--card); border: 1px solid var(--border); border-radius: 12px; box-shadow: var(--shadow); padding: 18px 16px 16px; min-width: 0; }
 /* V9 fix 11: the hero KPI gets a warm-tinted surface so the eye lands
    on $71 first; the serif hero figure is fix 3's editorial identity. */
-.kpi-hero { border-top: 3px solid var(--teal); background: #FBFDFC; }
+/* The hero's 3px top border is 2px thicker than the other cards' 1px, so
+   its top padding is 2px thinner — all four hero numbers align exactly. */
+.kpi-hero { border-top: 3px solid var(--navy); background: #FFFDF9; padding-top: 16px; }
 [data-theme="dark"] .kpi-hero { background: #14201D; }
 .kpi-hero .kpi-value { font-family: 'Fraunces', 'Newsreader', Georgia, serif; }
 .kpi-unit { font-size: 16px; font-weight: 700; color: var(--muted); }
@@ -150,15 +168,21 @@ main { max-width: 1240px; margin: 0 auto; padding: 16px 22px 20px; }
 .kpi-value { font-size: 28px; font-weight: 800; letter-spacing: -0.02em; margin-top: 1px; }
 .kpi-small { font-size: 0.95rem; font-weight: 700; }
 .kpi-sub { font-size: 12px; color: var(--muted); margin-top: 1px; min-height: 1.05em; }
+/* V12 fix 8: KPI cards wear unbordered meta text, not bordered pills —
+   only real interactive buttons wear borders. The "Every $1 assigned ✓"
+   meta stays pine-teal (a positive state). */
+.kpi-meta { font-size: 11.5px; font-weight: 600; color: var(--muted); white-space: nowrap; }
+.kpi-meta.good { color: var(--teal); }
 .kpi-spark { margin-top: 2px; }
 .pill { display: inline-block; font-size: 0.72rem; font-weight: 700; padding: 2px 7px; border-radius: 999px; background: var(--bg); color: var(--muted); border: 1px solid var(--border); white-space: nowrap; }
-.pill.good, .pill.on { background: var(--teal-soft); color: var(--teal); border-color: transparent; }
+.pill.good { background: var(--teal-soft); color: var(--teal); border-color: transparent; }
+.pill.on { background: var(--navy-soft); color: var(--navy); border-color: transparent; }
 .pill.bad { background: var(--red-soft); color: var(--crimson); border-color: transparent; }
 .pill-needs { background: var(--teal-soft); color: var(--teal); }
 .pill-wants { background: var(--amber-soft); color: var(--amber); }
 .pill-save { background: var(--indigo-soft); color: var(--indigo); }
 .pill-btn { border: 1px solid var(--border); background: var(--card); border-radius: 999px; padding: 4px 10px; font-size: 0.8rem; font-weight: 600; color: var(--muted); }
-.pill-btn.on { background: var(--teal); border-color: var(--teal); color: #fff; }
+.pill-btn.on { background: var(--navy); border-color: var(--navy); color: #fff; }
 .pills { display: flex; gap: 5px; flex-wrap: wrap; }
 .mini-bar { height: 6px; background: var(--bg); border-radius: 99px; overflow: hidden; margin-top: 6px; }
 .mini-bar.big { height: 10px; }
@@ -170,12 +194,11 @@ main { max-width: 1240px; margin: 0 auto; padding: 16px 22px 20px; }
 .strip-leg b { color: var(--ink); font-weight: 700; }
 .chips { display: flex; gap: 8px; flex-wrap: wrap; margin: 10px 0 4px; }
 .chip { font-size: 0.8rem; background: var(--bg); border: 1px solid var(--border); border-radius: 999px; padding: 4px 10px; }
-.pace-list { margin-top: 6px; }
-.recon-line { font-size: 12.5px; line-height: 1.45; color: var(--muted); margin-top: 4px; }
-.recon-line b { color: var(--ink); }
+.chip.on { background: var(--navy-soft); color: var(--navy); border-color: var(--navy); }
+.pace-list { margin-top: 16px; }
 .pace-row { display: grid; grid-template-columns: 128px 1fr 118px 56px; align-items: center; gap: 8px; padding: 4px 8px; border-radius: 8px; cursor: pointer; }
 .pace-row:hover { background: var(--bg); }
-.pace-row.sel { background: var(--teal-soft); }
+.pace-row.sel { background: var(--navy-soft); }
 .pace-name { font-size: 13.5px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .pace-name::before { content: ""; display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--dot, var(--teal)); margin-right: 6px; }
 .pace-bar { position: relative; height: 10px; background: var(--bg); border-radius: 99px; overflow: visible; }
@@ -186,10 +209,13 @@ main { max-width: 1240px; margin: 0 auto; padding: 16px 22px 20px; }
 .pace-nums { font-size: 13.5px; text-align: right; white-space: nowrap; }
 .pace-adj { display: flex; gap: 3px; }
 .pace-adj button { width: 26px; height: 26px; border: 1px solid var(--border); background: var(--card); border-radius: 6px; font-weight: 700; font-size: 13px; line-height: 1; }
-.pace-detail { margin-top: 8px; font-size: 13px; background: var(--bg); border-radius: 8px; padding: 7px 10px; line-height: 1.5; }
+.pace-detail { margin-top: 12px; font-size: 13px; background: var(--bg); border-radius: 8px; padding: 7px 10px; line-height: 1.5; }
 
 /* ---- Latest spending strip ---- */
 /* V9 fix 15: the 5 recent transactions read as content, not footnotes. */
+/* V12 fix 4: breathing room above the strip so its header bar lands at
+   ~765–798px with zero half-cut transaction cards at the 800px fold. */
+.latest-card { margin-top: 10px; }
 .latest-strip { display: grid; grid-template-columns: repeat(5, 1fr); gap: 0 14px; }
 .latest-strip .bill-row { display: block; border-top: none; border-left: 1px solid var(--border); padding: 4px 0 4px 12px; font-size: 13px; }
 .latest-strip .muted { font-size: 12px; }
@@ -219,9 +245,9 @@ input[type="number"]::-webkit-inner-spin-button, input[type="number"]::-webkit-o
 input[type="number"] { -moz-appearance: textfield; appearance: textfield; }
 /* The ranked table is tuned so its 7th row ends exactly at the 800px
    fold: the viewport then ends below a complete row, never mid-row. */
-.ranked-card { margin-top: 4px; }
+.ranked-card { margin-top: 0; }
 .alloc-spent { color: var(--muted); font-size: 0.82rem; text-align: right; white-space: nowrap; }
-.add-cat { display: grid; grid-template-columns: 1fr 110px 80px auto; gap: 6px; margin-top: 6px; }
+.add-cat { display: grid; grid-template-columns: 1fr 96px 68px auto; gap: 6px; margin-top: 6px; }
 .add-cat input[type="text"], .add-cat input[name="name"] { min-width: 0; border: 1px solid var(--border); background: var(--bg); border-radius: 8px; padding: 5px 8px; }
 .add-cat select, .add-cat input[type="number"] { min-width: 0; border: 1px solid var(--border); background: var(--bg); border-radius: 8px; padding: 5px 6px; }
 .add-cat button { white-space: nowrap; }
@@ -230,7 +256,7 @@ input[type="number"] { -moz-appearance: textfield; appearance: textfield; }
    tighter padding buys back fold room for the ranked table below. */
 .detail-strip { padding-top: 8px; padding-bottom: 8px; }
 .detail-rank { color: var(--muted); font-size: 0.88rem; margin: 4px 0 8px; }
-.detail-strip { display: flex; align-items: center; gap: 8px 22px; flex-wrap: wrap; padding: 10px 14px; }
+.detail-strip { display: flex; align-items: center; gap: 4px 22px; flex-wrap: wrap; padding: 8px 14px; }
 .detail-strip h3 { margin: 0; font-size: 1.05rem; }
 .detail-strip .detail-rank { margin: 2px 0 0; }
 .detail-strip .detail-nums { margin-bottom: 0; }
@@ -254,11 +280,15 @@ input[type="number"] { -moz-appearance: textfield; appearance: textfield; }
 .table-wrap { overflow-x: auto; }
 .data-table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
 .data-table th, .data-table td { padding: 3px 8px; border-bottom: 1px solid var(--border); text-align: left; }
+/* V12 fix 5: the longer 3-month note (+25px strip) is paid back here so
+   the ranked table's 7th row still ends <= 800px — tighter cells, same
+   13px type, only on the Envelopes page. */
+.route-envelopes .data-table th, .route-envelopes .data-table td { padding: 2px 8px; }
 .data-table th { color: #475569; font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.03em; }
 [data-theme="dark"] .data-table th { color: #A8B0A4; }
 .data-table tbody tr { cursor: pointer; }
 .data-table tbody tr:hover { background: var(--bg); }
-.data-table tr.sel { background: var(--teal-soft); }
+.data-table tr.sel { background: var(--navy-soft); }
 .th-btn { background: none; border: none; padding: 0; font: inherit; color: inherit; font-weight: 700; text-transform: uppercase; letter-spacing: 0.03em; }
 .dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 6px; }
 .wrap-col { min-width: 220px; }
@@ -270,11 +300,11 @@ input[type="number"] { -moz-appearance: textfield; appearance: textfield; }
 .subtabs { display: flex; gap: 2px; flex-wrap: wrap; margin-bottom: 12px; border-bottom: 1px solid var(--border); }
 .subtabs .pill-btn { background: transparent; border: 0; border-bottom: 2px solid transparent; border-radius: 8px 8px 0 0; padding: 8px 14px; font-size: 0.88rem; margin-bottom: -1px; }
 .subtabs .pill-btn:hover { color: var(--ink); background: var(--bg); }
-.subtabs .pill-btn.on { background: var(--teal-soft); color: var(--teal); border-bottom-color: var(--teal); }
+.subtabs .pill-btn.on { background: var(--navy-soft); color: var(--navy); border-bottom-color: var(--navy); }
 @media (max-width: 640px) {
   .subtabs { gap: 6px; border-bottom: 0; }
-  .subtabs .pill-btn { border: 1px solid var(--border); background: var(--card); border-radius: 999px; padding: 7px 14px; margin-bottom: 0; }
-  .subtabs .pill-btn.on { background: var(--teal); border-color: var(--teal); color: #fff; }
+  .subtabs .pill-btn { border: 1px solid var(--border); background: var(--card); border-radius: 999px; padding: 5px 10px; margin-bottom: 0; }
+  .subtabs .pill-btn.on { background: var(--navy); border-color: var(--navy); color: #fff; }
 }
 .donut-wrap { display: flex; gap: 16px; align-items: center; flex-wrap: wrap; }
 .donut-legend { flex: 1 1 200px; }
@@ -408,7 +438,7 @@ button.cal-bill { border: 0; cursor: pointer; font: inherit; text-align: left; w
 .reg-filters { display: flex; gap: 5px; flex-wrap: wrap; }
 .reg-chip { border: 1px solid var(--border); background: var(--card); color: var(--muted); border-radius: 999px; padding: 2px 9px; font: inherit; font-size: 0.78rem; font-weight: 700; cursor: pointer; }
 .reg-chip:hover { border-color: var(--teal); color: var(--teal); }
-.reg-chip.on { background: var(--teal); border-color: var(--teal); color: #fff; }
+.reg-chip.on { background: var(--navy); border-color: var(--navy); color: #fff; }
 .strip-card .card-head { margin-bottom: 6px; }
 @media (max-width: 640px) {
   .cal-tiles { grid-template-columns: repeat(3, minmax(0, 1fr)); }
@@ -458,7 +488,7 @@ button.cal-bill { border: 0; cursor: pointer; font: inherit; text-align: left; w
   .drawer.open { display: block; }
   .drawer nav { display: flex; flex-direction: column; }
   .drawer nav a { padding: 9px 6px; border-bottom: 1px solid var(--border); color: var(--ink); font-weight: 600; }
-  .drawer nav a.on { color: var(--teal); }
+  .drawer nav a.on { color: var(--navy); }
   .drawer .header-search { display: block; width: 100%; margin-top: 10px; }
   main { padding: 10px 10px 16px; }
   .kpi-grid { grid-template-columns: repeat(2, 1fr); gap: 8px; }
@@ -540,10 +570,37 @@ button.cal-bill { border: 0; cursor: pointer; font: inherit; text-align: left; w
   .card { padding-top: 10px; padding-bottom: 10px; }
 }
 
+/* V12 fix 2: reclaim mobile-debt vertical space WITHOUT shrinking type
+   or padding (V11's padding squeezes are deliberately NOT carried over —
+   they read as cramped small-type panels). The debt curve's callout
+   repeats the debt-free date + interest-saved KPIs directly above it,
+   so it drops out on phones; the Analytics page subtitle is hidden too.
+   Font sizes stay V9-legible (debt rows 13–14px, labels >= 12px). */
+@media (max-width: 640px) {
+  .route-analytics .page-sub { display: none; }
+  .debt-controls .curve-callout { display: none; }
+  /* Legible 13px debt rows/controls on phones (V9's 0.9rem computed to
+     12.6px at the 14px mobile root); the row heights are driven by their
+     buttons/inputs, so this costs ~1px of fold room. */
+  .debt-row, .method-row, .slider-row { font-size: 13px; }
+}
+
 /* V8: on desktop the content sits right of the fixed 204px sidebar. This
    rule must come after the base `main` / `.foot` `margin: 0 auto` rules
    above, or the shorthand resets margin-left to 0 and the sidebar covers
    the first 204px of every page (caught on the V8 screenshots). */
 @media (min-width: 901px) {
   main, .foot { margin-left: 204px; }
+}
+
+/* ---- V12 fix 7: fixed mobile bottom-tab bar (<=900px) ---- */
+.bottom-tabs { display: none; }
+@media (max-width: 900px) {
+  .bottom-tabs { position: fixed; bottom: 0; left: 0; right: 0; height: 52px; z-index: 45; display: grid; grid-template-columns: repeat(5, 1fr); background: var(--card); border-top: 1px solid var(--border); }
+  .bottom-tabs a { display: flex; align-items: center; justify-content: center; font-size: 0.78rem; font-weight: 700; color: var(--muted); white-space: nowrap; }
+  .bottom-tabs a:hover { text-decoration: none; color: var(--ink); }
+  .bottom-tabs a.on { color: var(--navy); }
+  /* This block sits last so the 64px bottom pad wins over the 768px
+     `main { padding: ... 16px }` shorthand at phone widths. */
+  main { padding-bottom: 64px; }
 }
