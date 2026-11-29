@@ -8,6 +8,7 @@
   --bg: #F9F7F2; --card: #FFFFFF; --border: #E2DACB;
   --ink: #1B1917; --muted: #6B655B; --faint: #A8A29A;
   --teal: #0F766E; --crimson: #BE123C; --amber: #B45309; --indigo: #4338CA;
+  --navy: #1B3644; --navy-soft: #E8EEF1;
   --teal-soft: #E6F4F2; --red-soft: #FDECEF; --amber-soft: #FDF3E3; --indigo-soft: #ECECFB;
   --shadow: 0 1px 3px rgba(93, 78, 55, 0.08);
   color-scheme: light;
@@ -15,6 +16,7 @@
 [data-theme="dark"] {
   --bg: #111715; --card: #18201D; --border: #2A332F;
   --ink: #EDEBE6; --muted: #A8B0A4; --faint: #6B7268;
+  --navy: #2D5A6E; --navy-soft: #17272E;
   --teal-soft: #0E2E2B; --red-soft: #3A1420; --amber-soft: #33240F; --indigo-soft: #1D1B4A;
   --shadow: 0 1px 3px rgba(0, 0, 0, 0.4);
   color-scheme: dark;
@@ -50,46 +52,47 @@ code { font-size: 0.85em; background: var(--bg); padding: 0 4px; border-radius: 
   .side-nav { display: flex; flex-direction: column; gap: 3px; }
   .side-nav a { padding: 8px 10px; border-radius: 8px; color: var(--muted); font-weight: 600; font-size: 0.9rem; }
   .side-nav a:hover { background: var(--bg); text-decoration: none; }
-  .side-nav a.on { background: var(--teal-soft); color: var(--teal); }
+  .side-nav a.on { background: var(--navy-soft); color: var(--navy); }
   .side-foot { margin-top: auto; display: flex; flex-direction: column; gap: 8px; }
   /* V9 fix 14: the sidebar search was stretching to ~80px tall; a crisp
      single-line 36px input, and the freed space goes to nav breathing room. */
   .side-foot .header-search { width: 100%; flex: 0 0 auto; height: 36px; }
   .side-add { width: 100%; }
   .side-toggles { display: flex; gap: 8px; }
-  .side-toggles .btn { flex: 1; }
+  .side-toggles .btn { flex: 1; padding: 6px 6px; font-size: 12px; white-space: nowrap; }
   /* NOTE: main/.foot margin-left lives at the end of this file, after the
      base `margin: 0 auto` rules — the shorthand would otherwise win. */
 }
 @media (max-width: 900px) {
   .sidebar { display: none; }
   .brand-mobile { display: inline; color: #fff; font-size: 0.85rem; font-weight: 600; }
-  /* High-contrast pine-teal mobile header so the phone shot pops on the sheet. */
-  .topbar { background: var(--teal); border-bottom-color: #0B5E57; }
+  /* V10 fix 1: Deep Ledger Navy mobile header so the phone shot reads
+     Warm Cream + Navy + Hearth Amber, not generic green dashboard. */
+  .topbar { background: var(--navy); border-bottom-color: #132833; }
   .topbar .brand-name { color: #fff; }
-  .topbar .brand-mark { background: #fff; color: var(--teal); }
+  .topbar .brand-mark { background: #fff; color: var(--navy); }
   .topbar .month-select { margin-left: auto; background: rgba(255, 255, 255, 0.16); border-color: rgba(255, 255, 255, 0.45); color: #fff; }
   .topbar .menu-btn { display: inline-block; background: transparent; border-color: rgba(255, 255, 255, 0.55); color: #fff; }
 }
 [data-theme="dark"] .sidebar { background: #18201D; border-right-color: var(--border); }
 .brand { display: flex; align-items: baseline; gap: 8px; color: var(--ink); flex: 0 0 auto; }
 .brand:hover { text-decoration: none; }
-.brand-mark { display: inline-flex; align-items: center; justify-content: center; width: 28px; height: 28px; border-radius: 8px; background: var(--teal); color: #fff; font-weight: 800; font-size: 1.05rem; align-self: center; }
+.brand-mark { display: inline-flex; align-items: center; justify-content: center; width: 28px; height: 28px; border-radius: 8px; background: var(--navy); color: #fff; font-weight: 800; font-size: 1.05rem; align-self: center; }
 .brand-name { font-family: 'Fraunces', 'Newsreader', Georgia, serif; font-weight: 700; font-size: 1.15rem; letter-spacing: -0.02em; }
 .brand-sub { font-size: 0.72rem; color: var(--muted); white-space: nowrap; }
 .month-select { border: 1px solid var(--border); background: var(--bg); border-radius: 8px; padding: 6px 8px; font-weight: 600; }
 .tabs { display: flex; gap: 2px; margin-left: 6px; }
 .tabs a { padding: 7px 8px; border-radius: 8px; color: var(--muted); font-weight: 600; font-size: 0.88rem; white-space: nowrap; }
 .tabs a:hover { background: var(--bg); text-decoration: none; }
-.tabs a.on { background: var(--teal-soft); color: var(--teal); }
+.tabs a.on { background: var(--navy); border-color: var(--navy); color: #fff; }
 .header-search { flex: 1 1 120px; min-width: 90px; border: 1px solid var(--border); background: var(--bg); border-radius: 8px; padding: 7px 10px; }
 .icon-btn { border: 1px solid var(--border); background: var(--card); border-radius: 8px; padding: 6px 9px; font-size: 0.95rem; }
 .menu-btn { display: none; }
 .drawer { display: none; }
 .btn { border: 1px solid var(--border); background: var(--card); border-radius: 8px; padding: 7px 12px; font-weight: 600; font-size: 0.88rem; }
 .btn:hover { border-color: var(--teal); }
-.btn-primary { background: var(--teal); border-color: var(--teal); color: #fff; }
-.btn-primary:hover { background: #0D5C56; }
+.btn-primary { background: var(--navy); border-color: var(--navy); color: #fff; }
+.btn-primary:hover { background: #132833; }
 .btn-sm { padding: 4px 9px; font-size: 0.8rem; }
 .btn-danger { color: var(--crimson); border-color: #F3C2CB; }
 .btn-row { display: flex; flex-wrap: wrap; gap: 8px; margin: 6px 0; }
@@ -112,7 +115,7 @@ main { max-width: 1240px; margin: 0 auto; padding: 16px 22px 20px; }
    Envelopes page's ranked-table 7th row must end <= 800px — the three
    heads above it cannot each spend 10px, so Envelopes keeps the plain
    V8 head spacing. */
-.route-envelopes .card-head { margin-bottom: 8px; padding-bottom: 0; border-bottom: none; }
+.route-envelopes .card-head { margin-bottom: 4px; padding-bottom: 0; border-bottom: none; }
 [data-theme="dark"] .route-envelopes .card-head { border-bottom: none; }
 .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; align-items: start; }
 .grid-2 > *, .kpi-grid > * { min-width: 0; }
@@ -131,6 +134,12 @@ main { max-width: 1240px; margin: 0 auto; padding: 16px 22px 20px; }
 [data-theme="dark"] .action-step { background: rgba(255, 255, 255, 0.08); border-color: #4A3A1E; }
 .action-dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; background: var(--amber); margin-right: 6px; }
 .action-step .btn { flex: 0 0 auto; }
+/* V10 fix 7: the primary Move button is a solid Navy mini-CTA; the
+   Bills → / Goals → links use crisp navy link styling. Only real
+   interactive actions wear button/pill borders (see fix 6). */
+.action-step .btn { background: var(--navy); border-color: var(--navy); color: #fff; font-weight: 700; }
+.action-step .btn:hover { background: #132833; border-color: #132833; }
+.action-step a { color: var(--navy); }
 .action-ok { color: var(--teal); font-weight: 800; margin-right: 6px; }
 .audit-pill { flex: 0 0 auto; background: var(--teal); color: #fff; border-radius: 999px; padding: 6px 12px; font-size: 0.85rem; font-weight: 600; white-space: nowrap; }
 .audit-pill:hover { text-decoration: none; background: #0D5C56; }
@@ -140,11 +149,18 @@ main { max-width: 1240px; margin: 0 auto; padding: 16px 22px 20px; }
 .kpi { background: var(--card); border: 1px solid var(--border); border-radius: 12px; box-shadow: var(--shadow); padding: 14px 16px 12px; min-width: 0; }
 /* V9 fix 11: the hero KPI gets a warm-tinted surface so the eye lands
    on $71 first; the serif hero figure is fix 3's editorial identity. */
-.kpi-hero { border-top: 3px solid var(--teal); background: #FBFDFC; }
-[data-theme="dark"] .kpi-hero { background: #14201D; }
+.kpi-hero { border-top: 3px solid var(--navy); background: #FFFDF9; }
+[data-theme="dark"] .kpi-hero { background: #141E22; }
 .kpi-hero .kpi-value { font-family: 'Fraunces', 'Newsreader', Georgia, serif; }
 .kpi-unit { font-size: 16px; font-weight: 700; color: var(--muted); }
-.kpi-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 6px; }
+/* V10 fix 6: the KPI top row stacks label over unbordered muted meta
+   text — measured: the Safe card's label (122px) + meta (127px) cannot
+   share one 215px row, so a shared row would overflow or misalign the
+   hero numbers. Stacked, every title stays on 1 line and all 4 hero
+   numbers still align horizontally. */
+.kpi-top { display: flex; flex-direction: column; align-items: flex-start; justify-content: flex-start; gap: 1px; }
+.kpi-meta { font-size: 11.5px; font-weight: 600; color: var(--muted); white-space: nowrap; }
+.kpi-meta.good { color: var(--teal); }
 .kpi-label { font-size: 12.5px; color: #475569; font-weight: 700; }
 [data-theme="dark"] .kpi-label { color: #B9C4B4; }
 .kpi-value { font-size: 28px; font-weight: 800; letter-spacing: -0.02em; margin-top: 1px; }
@@ -158,7 +174,7 @@ main { max-width: 1240px; margin: 0 auto; padding: 16px 22px 20px; }
 .pill-wants { background: var(--amber-soft); color: var(--amber); }
 .pill-save { background: var(--indigo-soft); color: var(--indigo); }
 .pill-btn { border: 1px solid var(--border); background: var(--card); border-radius: 999px; padding: 4px 10px; font-size: 0.8rem; font-weight: 600; color: var(--muted); }
-.pill-btn.on { background: var(--teal); border-color: var(--teal); color: #fff; }
+.pill-btn.on { background: var(--navy); border-color: var(--navy); color: #fff; }
 .pills { display: flex; gap: 5px; flex-wrap: wrap; }
 .mini-bar { height: 6px; background: var(--bg); border-radius: 99px; overflow: hidden; margin-top: 6px; }
 .mini-bar.big { height: 10px; }
@@ -219,9 +235,9 @@ input[type="number"]::-webkit-inner-spin-button, input[type="number"]::-webkit-o
 input[type="number"] { -moz-appearance: textfield; appearance: textfield; }
 /* The ranked table is tuned so its 7th row ends exactly at the 800px
    fold: the viewport then ends below a complete row, never mid-row. */
-.ranked-card { margin-top: 4px; }
+.ranked-card { margin-top: 0; }
 .alloc-spent { color: var(--muted); font-size: 0.82rem; text-align: right; white-space: nowrap; }
-.add-cat { display: grid; grid-template-columns: 1fr 110px 80px auto; gap: 6px; margin-top: 6px; }
+.add-cat { display: grid; grid-template-columns: 1fr 96px 68px auto; gap: 6px; margin-top: 6px; }
 .add-cat input[type="text"], .add-cat input[name="name"] { min-width: 0; border: 1px solid var(--border); background: var(--bg); border-radius: 8px; padding: 5px 8px; }
 .add-cat select, .add-cat input[type="number"] { min-width: 0; border: 1px solid var(--border); background: var(--bg); border-radius: 8px; padding: 5px 6px; }
 .add-cat button { white-space: nowrap; }
@@ -230,7 +246,7 @@ input[type="number"] { -moz-appearance: textfield; appearance: textfield; }
    tighter padding buys back fold room for the ranked table below. */
 .detail-strip { padding-top: 8px; padding-bottom: 8px; }
 .detail-rank { color: var(--muted); font-size: 0.88rem; margin: 4px 0 8px; }
-.detail-strip { display: flex; align-items: center; gap: 8px 22px; flex-wrap: wrap; padding: 10px 14px; }
+.detail-strip { display: flex; align-items: center; gap: 4px 22px; flex-wrap: wrap; padding: 6px 14px; margin-bottom: 6px; }
 .detail-strip h3 { margin: 0; font-size: 1.05rem; }
 .detail-strip .detail-rank { margin: 2px 0 0; }
 .detail-strip .detail-nums { margin-bottom: 0; }
@@ -253,7 +269,7 @@ input[type="number"] { -moz-appearance: textfield; appearance: textfield; }
 /* ---- Tables ---- */
 .table-wrap { overflow-x: auto; }
 .data-table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
-.data-table th, .data-table td { padding: 3px 8px; border-bottom: 1px solid var(--border); text-align: left; }
+.data-table th, .data-table td { padding: 2px 8px; border-bottom: 1px solid var(--border); text-align: left; }
 .data-table th { color: #475569; font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.03em; }
 [data-theme="dark"] .data-table th { color: #A8B0A4; }
 .data-table tbody tr { cursor: pointer; }
@@ -270,11 +286,11 @@ input[type="number"] { -moz-appearance: textfield; appearance: textfield; }
 .subtabs { display: flex; gap: 2px; flex-wrap: wrap; margin-bottom: 12px; border-bottom: 1px solid var(--border); }
 .subtabs .pill-btn { background: transparent; border: 0; border-bottom: 2px solid transparent; border-radius: 8px 8px 0 0; padding: 8px 14px; font-size: 0.88rem; margin-bottom: -1px; }
 .subtabs .pill-btn:hover { color: var(--ink); background: var(--bg); }
-.subtabs .pill-btn.on { background: var(--teal-soft); color: var(--teal); border-bottom-color: var(--teal); }
+.subtabs .pill-btn.on { background: var(--navy); color: #fff; border-bottom-color: var(--navy); }
 @media (max-width: 640px) {
   .subtabs { gap: 6px; border-bottom: 0; }
   .subtabs .pill-btn { border: 1px solid var(--border); background: var(--card); border-radius: 999px; padding: 7px 14px; margin-bottom: 0; }
-  .subtabs .pill-btn.on { background: var(--teal); border-color: var(--teal); color: #fff; }
+  .subtabs .pill-btn.on { background: var(--navy); border-color: var(--navy); color: #fff; }
 }
 .donut-wrap { display: flex; gap: 16px; align-items: center; flex-wrap: wrap; }
 .donut-legend { flex: 1 1 200px; }
@@ -408,7 +424,7 @@ button.cal-bill { border: 0; cursor: pointer; font: inherit; text-align: left; w
 .reg-filters { display: flex; gap: 5px; flex-wrap: wrap; }
 .reg-chip { border: 1px solid var(--border); background: var(--card); color: var(--muted); border-radius: 999px; padding: 2px 9px; font: inherit; font-size: 0.78rem; font-weight: 700; cursor: pointer; }
 .reg-chip:hover { border-color: var(--teal); color: var(--teal); }
-.reg-chip.on { background: var(--teal); border-color: var(--teal); color: #fff; }
+.reg-chip.on { background: var(--navy); border-color: var(--navy); color: #fff; }
 .strip-card .card-head { margin-bottom: 6px; }
 @media (max-width: 640px) {
   .cal-tiles { grid-template-columns: repeat(3, minmax(0, 1fr)); }
@@ -458,7 +474,7 @@ button.cal-bill { border: 0; cursor: pointer; font: inherit; text-align: left; w
   .drawer.open { display: block; }
   .drawer nav { display: flex; flex-direction: column; }
   .drawer nav a { padding: 9px 6px; border-bottom: 1px solid var(--border); color: var(--ink); font-weight: 600; }
-  .drawer nav a.on { color: var(--teal); }
+  .drawer nav a.on { color: var(--navy); }
   .drawer .header-search { display: block; width: 100%; margin-top: 10px; }
   main { padding: 10px 10px 16px; }
   .kpi-grid { grid-template-columns: repeat(2, 1fr); gap: 8px; }
@@ -546,4 +562,32 @@ button.cal-bill { border: 0; cursor: pointer; font: inherit; text-align: left; w
    the first 204px of every page (caught on the V8 screenshots). */
 @media (min-width: 901px) {
   main, .foot { margin-left: 204px; }
+}
+
+/* ---- V10 fix 5: true fixed mobile bottom-tab navigation ---- */
+.bottom-tabs { display: none; }
+@media (max-width: 900px) {
+  .bottom-tabs { position: fixed; bottom: 0; left: 0; right: 0; height: 54px; background: var(--card); border-top: 1px solid var(--border); display: grid; grid-template-columns: repeat(5, 1fr); z-index: 45; }
+  .bottom-tabs a { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; color: var(--muted); font-size: 11px; font-weight: 600; line-height: 1.2; text-decoration: none; border-top: 2px solid transparent; }
+  .bottom-tabs a:hover { text-decoration: none; }
+  .bottom-tabs a .bt-ico { font-size: 16px; line-height: 1; }
+  .bottom-tabs a.on { color: var(--navy); font-weight: 700; border-top-color: var(--navy); }
+  /* Scrolled content never hides behind the 54px bar. This block sits
+     after the 768px `main { padding: ... }` shorthand, so the bottom
+     padding wins on phones too. */
+  main { padding-bottom: 66px; }
+}
+
+/* V10 fix 5: claw back ~26px above the debt schedule card on phones so
+   its first row ends <= 780px, clear of the 54px bottom tab bar (top
+   edge 790px). V9 was 792px; the bar itself is fixed and costs no
+   layout height, so the compaction has to come from the debt tab. */
+@media (max-width: 640px) {
+  .debt-kpi { padding: 3px 10px; }
+  .route-analytics .subtabs { margin-bottom: 4px; }
+  .method-row { margin-bottom: 4px; }
+  .slider-row { margin: 6px 0 8px; }
+  .trim-row { margin-bottom: 6px; }
+  .shock-row { margin-bottom: 6px; }
+  .curve-callout { margin-top: 0; }
 }

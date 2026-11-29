@@ -105,6 +105,9 @@ function registerStrip(state, s, audit) {
   const splitCheck = visible(corner) ? `${regRow(corner)}
     <div class="split-check">${corner.splits.map((sp) => `<b>${esc(shortEnv(sp.envelope))} ${fmt2(sp.amount)}</b>`).join(' + ')} = <b>Split Sum ${fmt2(splitSum)}</b> · Balanced <b class="good">${fmt2(splitBal)} ✓</b></div>` : '';
   const chip = (f, label) => `<button class="reg-chip${filter === f ? ' on' : ''}" data-action="strip-filter" data-filter="${f}" title="Filter the register">${label}</button>`;
+  // V10 fix 10: a compact Clear reset chip beside the filters whenever
+  // a non-All filter is active (matches the rival's Aldi filter + Clear).
+  const clearChip = filter !== 'all' ? `<button class="reg-chip" data-action="strip-filter" data-filter="all" title="Clear the register filter">Clear ✕</button>` : '';
   return `<section class="card strip-card"><div class="card-head"><h2>Reconciled cash-flow &amp; register</h2><span class="pill">Nov 2026 · to 20 Nov</span></div>
     <div class="sched-cols">
       <div><h3>Payday &amp; bill draft calendar</h3>
@@ -113,7 +116,7 @@ function registerStrip(state, s, audit) {
         <p class="strip-floor">Window low <b>${fmt(lowEod)}</b> (${esc(lowDay)}) · $1,000 floor · <b class="${floorOk ? 'good' : 'bad'}">${floorOk ? 'PASS ✓' : 'BELOW — check'}</b></p>
         <p class="strip-link"><a href="#/audit">${audit ? `${audit.passed}/${audit.total} Audit ${auditOk ? 'PASS ✓' : '— check'}` : 'Audit'} · Full 30-Day Calendar →</a></p>
       </div>
-      <div><div class="reg-head"><h3>Split-receipt register</h3><div class="reg-filters">${chip('all', `All (${s.txns.length})`)}${chip('cleared', 'Cleared')}${chip('scheduled', 'Scheduled')}${chip('split', 'Split')}</div></div>
+      <div><div class="reg-head"><h3>Split-receipt register</h3><div class="reg-filters">${chip('all', `All (${s.txns.length})`)}${chip('cleared', 'Cleared')}${chip('scheduled', 'Scheduled')}${chip('split', 'Split')}${clearChip}</div></div>
         ${regRows}
         ${splitCheck}
         <div class="strip-actions"><button class="btn btn-sm" data-action="export" data-kind="csv">Download CSV</button><button class="btn btn-sm" data-action="export" data-kind="json">JSON</button><a class="btn btn-sm btn-primary" href="#/ledger">+ Split Receipt</a></div>

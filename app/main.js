@@ -63,6 +63,18 @@ function renderHeader() {
   };
   const sideLinks = sideNav.map(([href, key]) => `<a href="${href}" class="${isOn(href) ? 'on' : ''}">${esc(t(lang, key))}</a>`).join('');
   const monthOpts = MONTHS.map((m) => `<option value="${m.key}"${m.key === state.month ? ' selected' : ''}>${m.label}</option>`).join('');
+  // V10 fix 5: true fixed bottom-tab navigation on <=900px viewports —
+  // 5 icon + label tabs, active tab navy with a 2px top indicator.
+  const tabOn = (tab) => {
+    if (tab === 'overview') return path === '/';
+    if (tab === 'envelopes') return path === '/envelopes';
+    if (tab === 'analytics') return path.startsWith('/analytics');
+    if (tab === 'ledger') return path === '/ledger';
+    if (tab === 'audit') return path.startsWith('/audit');
+    return false;
+  };
+  const bottomTabs = [['overview', '#/', '⌂', 'Overview'], ['envelopes', '#/envelopes', '✉', 'Envelopes'], ['analytics', '#/analytics', '▦', 'Analytics'], ['ledger', '#/ledger', '≣', 'Ledger'], ['audit', '#/audit', '✓', 'Audit']]
+    .map(([tab, href, ico, label]) => `<a href="${href}" class="${tabOn(tab) ? 'on' : ''}"><span class="bt-ico">${ico}</span><span>${label}</span></a>`).join('');
   return `<aside class="sidebar">
     <a class="brand" href="#/"><span class="brand-mark">A</span><span class="brand-name">AlderLedger</span></a>
     <p class="brand-sub-side">Alder Household · Maya &amp; Jordan</p>
@@ -79,7 +91,8 @@ function renderHeader() {
     <select class="month-select" data-action="month" aria-label="Month">${monthOpts}</select>
     <button class="menu-btn" data-action="menu" aria-label="Menu">☰ ${esc(t(lang, 'menu'))}</button>
   </header>
-  <div class="drawer${state.menuOpen ? ' open' : ''}"><nav>${sideLinks}</nav><input class="header-search" type="search" placeholder="${esc(t(lang, 'searchPh'))}" data-input="header-search" aria-label="Search ledger"><div class="drawer-btns"><button class="btn" data-action="theme">${state.theme === 'dark' ? '☀️ Light' : '🌙 Dark'}</button><button class="btn" data-action="lang">${lang === 'en' ? 'Bahasa Indonesia' : 'English'}</button><button class="btn btn-primary" data-action="add-entry">${esc(t(lang, 'addEntry'))}</button></div></div>`;
+  <div class="drawer${state.menuOpen ? ' open' : ''}"><nav>${sideLinks}</nav><input class="header-search" type="search" placeholder="${esc(t(lang, 'searchPh'))}" data-input="header-search" aria-label="Search ledger"><div class="drawer-btns"><button class="btn" data-action="theme">${state.theme === 'dark' ? '☀️ Light' : '🌙 Dark'}</button><button class="btn" data-action="lang">${lang === 'en' ? 'Bahasa Indonesia' : 'English'}</button><button class="btn btn-primary" data-action="add-entry">${esc(t(lang, 'addEntry'))}</button></div></div>
+  <nav class="bottom-tabs" aria-label="Mobile navigation">${bottomTabs}</nav>`;
 }
 
 function render() {

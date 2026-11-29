@@ -42,7 +42,7 @@ export function renderEnvelopes(state, s) {
     <p class="detail-rank">Rank · Spend <b>#${rank} of ${s.envelopes.length}</b> · ${esc(sel.group)}</p></div>
     <div class="detail-nums"><span><b>${fmt(s.spent[sel.id])}</b><br><span class="muted">spent to 20 Nov</span></span><span><b>${fmt(s.planned[sel.id])}</b><br><span class="muted">planned</span></span><span><b class="${s.spent[sel.id] > s.planned[sel.id] ? 'bad' : 'good'}">${s.spent[sel.id] > s.planned[sel.id] ? 'over ' + fmt(s.spent[sel.id] - s.planned[sel.id]) : fmt(s.planned[sel.id] - s.spent[sel.id]) + ' left'}</b><br><span class="muted">pace ${pct(s.planned[sel.id] ? s.spent[sel.id] / s.planned[sel.id] : 0)} of plan</span></span></div>
     <div class="detail-spark">${sparkline(hist, sel.color, 180, 36)}</div>
-    <p class="fineprint">Sep ${fmt(hist[0])} · Oct ${fmt(hist[1])} · Nov ${fmt(hist[2])}</p></section>`;
+    <p class="fineprint">Sep ${fmt(hist[0])} · Oct ${fmt(hist[1])} · Nov ${fmt(hist[2])} · ${s.spent[sel.id] > s.planned[sel.id] ? `over plan by ${fmt(s.spent[sel.id] - s.planned[sel.id])} this month` : `${fmt(s.planned[sel.id] - s.spent[sel.id])} under plan this month`}</p></section>`;
   const A = compareValues(state.compareA, s, state.user), B = compareValues(state.compareB, s, state.user);
   const metrics = [['Income', A.income, B.income], ['Needs', A.needs, B.needs], ['Wants', A.wants, B.wants], ['Savings & Debt', A.savings, B.savings]];
   const cmpRows = metrics.map(([name, a, b]) => {
@@ -72,7 +72,7 @@ export function renderEnvelopes(state, s) {
       <div class="alloc-5030"><span>Needs <b>${pct(s.needs.planned / s.expected)}</b> vs 50% guide</span><span>Wants <b>${pct(s.wants.planned / s.expected)}</b> vs 30% guide</span><span>Savings <b>${pct(s.savings.planned / s.expected)}</b> vs 20% guide</span></div>
       <p class="fineprint bench-note">Housing (${fmt(s.planned.housing)}) + Childcare (${fmt(s.planned.childcare)}) lift Needs; Savings (${pct(s.savings.planned / s.expected)}) beats the 20% goal${state.month === '2026-11' && !state.user.moved48 ? ` — move $48 from Fun to cover Dining.` : '.'}</p>
       <div class="alloc-list">${allocRows}</div>
-      <form class="add-cat" data-form="add-category"><input name="name" required maxlength="40" placeholder="New category name" aria-label="New category name"><select name="group" aria-label="Group"><option>Needs</option><option>Wants</option><option>Savings &amp; Debt</option></select><input name="planned" type="number" min="0" step="5" value="100" aria-label="Planned dollars"><button class="btn" type="submit">${esc(t(lang, 'addCategory'))}</button></form>
+      <form class="add-cat" data-form="add-category"><input name="name" required maxlength="40" placeholder="New category" aria-label="New category"><select name="group" aria-label="Group"><option>Needs</option><option>Wants</option><option>Savings &amp; Debt</option></select><input name="planned" type="number" min="0" step="5" value="100" aria-label="Planned dollars"><button class="btn" type="submit">${esc(t(lang, 'addCategory'))}</button></form>
 
     </div>
     <div>

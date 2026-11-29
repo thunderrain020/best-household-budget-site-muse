@@ -3,7 +3,7 @@
 // All charts use viewBox + width 100% so they scale without clipping,
 // and every annotation sits inside the viewBox with room to spare.
 
-import { HISTORY, CUSHION, ENVELOPES, INCOME, fmt } from './data.js';
+import { HISTORY, CUSHION, ENVELOPES, fmt } from './data.js';
 
 const MONTHS_SHORT = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 
@@ -45,19 +45,9 @@ export function allocationStrip(s) {
   }).join('');
   const marks = [50, 80].map((p) => { const mx = (p / 100) * W; return `<line x1="${mx}" y1="19" x2="${mx}" y2="47" stroke="#0F172A" stroke-width="2" stroke-dasharray="3 3"/><text x="${mx}" y="9" text-anchor="middle" font-size="10" fill="var(--muted)">${p === 50 ? '50% needs' : '80% · 20% save'}</text>`; }).join('');
   const legend = parts.map((p) => `<span class="strip-leg"><i style="background:${p.color}"></i>${esc(p.label)} <b>${fmt(p.value)}</b></span>`).join('');
-  // Reconciliation: the bar is shares of RECEIVED income ($6,720), but
-  // the plan is $7,420 — the $700 freelance due 28 Nov is still pending.
-  // The note names who brought the money in, so the gap is explicit and
-  // the bar never looks short. Partner first names come from the income
-  // source names in data.js (Maya Alder, Jordan Alder).
-  const pending = s.expected - s.incomeReceived;
-  const pendSrc = INCOME[s.monthKey] ? INCOME[s.monthKey].sources.find((x) => x.pending) : null;
-  const recvSrcs = INCOME[s.monthKey] ? INCOME[s.monthKey].sources.filter((x) => !x.pending) : [];
-  const firstName = (n) => n.includes('Maya') ? 'Maya' : n.includes('Jordan') ? 'Jordan' : n.split(' — ')[0];
-  const recon = pending > 0 && pendSrc
-    ? `<div class="recon-line">${recvSrcs.map((x) => `${esc(firstName(x.name))} <b>${fmt(x.amount)}</b>`).join(' + ')} received + <b>${fmt(pending)}</b> ${esc(pendSrc.name.split(' — ')[0])} (${esc(MONTHS_SHORT[Number(pendSrc.date.slice(5, 7)) - 1])} ${Number(pendSrc.date.slice(8, 10))}) = <b>${fmt(s.expected)}</b> plan</div>`
-    : '';
-  return `<svg viewBox="0 0 ${W} 52" width="100%" height="52" role="img" aria-label="Income allocation">${marks}${segs}</svg><div class="strip-legend">${legend}</div>${recon}`;
+  // V10 fix 4: the partner-split reconciliation line moved up into the
+  // Overview subtitle (home.js) — the strip keeps just the bar + legend.
+  return `<svg viewBox="0 0 ${W} 52" width="100%" height="52" role="img" aria-label="Income allocation">${marks}${segs}</svg><div class="strip-legend">${legend}</div>`;
 }
 
 // 30-day checking cushion curve (Nov, actual to the 20th, projected
@@ -79,7 +69,7 @@ export function cushionChart() {
     { d: 16, v: 390000, text: 'Nov 16 · Payday +$1,920', anchor: 'start', dy: -8 },
     { d: 28, v: 184800, text: 'Nov 28 · Freelance +$700', anchor: 'end', dy: -16 },
   ];
-  const dots = ann.map((a) => `<circle cx="${X(a.d).toFixed(1)}" cy="${Y(a.v).toFixed(1)}" r="3.5" fill="#0F766E" stroke="#fff" stroke-width="1.5"/>`).join('');
+  const dots = ann.map((a) => `<circle cx="${X(a.d).toFixed(1)}" cy="${Y(a.v).toFixed(1)}" r="3.5" fill="#1B3644" stroke="#fff" stroke-width="1.5"/>`).join('');
   // Pill behind each label: ~6.3px per 11px semibold char, 7px side pad.
   const pills = ann.map((a) => {
     const w = a.text.length * 6.3 + 14, x0 = X(a.d);
@@ -93,8 +83,8 @@ export function cushionChart() {
     <text x="${PL + 4}" y="${floorY - 5}" text-anchor="start" font-size="10" fill="#BE123C">$1,000 floor</text>
     <line x1="${X(20)}" y1="${PT}" x2="${X(20)}" y2="${H - PB}" stroke="#A8A29A" stroke-width="1" stroke-dasharray="2 3"/>
     <text x="${X(20)}" y="${H - 8}" text-anchor="middle" font-size="10" fill="var(--muted)">today · 20 Nov</text>
-    <polygon points="${area}" fill="#0F766E" opacity="0.10"/>
-    <polyline points="${pts}" fill="none" stroke="#0F766E" stroke-width="2.5" stroke-linejoin="round"/>
+    <polygon points="${area}" fill="#E8EEF1"/>
+    <polyline points="${pts}" fill="none" stroke="#1B3644" stroke-width="2.5" stroke-linejoin="round"/>
     ${dots}${pills}${labels}
   </svg>`;
 }
@@ -110,13 +100,15 @@ export function sixMonthChart() {
   rows.forEach((r, i) => {
     const x0 = PL + i * bw + 8;
     const w = (bw - 16) / 3;
-    out += bar(r.income, x0, w, '#0F766E') + bar(r.spent, x0 + w + 2, w, '#BE123C') + bar(r.saved, x0 + 2 * w + 4, w, '#4338CA');
+    out += bar(r.income, x0, w, '#1B3644') + bar(r.spent, x0 + w + 2, w, '#BE123C') + bar(r.saved, x0 + 2 * w + 4, w, '#4338CA');
     out += `<text x="${(x0 + (bw - 16) / 2).toFixed(1)}" y="${H - 8}" text-anchor="middle" font-size="10" fill="var(--muted)">${esc(r.month.split(' ')[0])}${r.partial ? ' *' : ''}</text>`;
   });
   return `<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="Six-month income, spending and saving">
     ${out}
     <text x="${PL}" y="${PT - 2}" font-size="10" fill="var(--muted)">$ per month · * Nov to 20th</text>
-  </svg><div class="strip-legend"><span class="strip-leg"><i style="background:#0F766E"></i>In</span><span class="strip-leg"><i style="background:#BE123C"></i>Out</span><span class="strip-leg"><i style="background:#4338CA"></i>Saved</span></div>`;
+  </svg><div class="strip-legend"><span class="strip-leg"><i style="background:#1B3644"></i>In</span><span class="strip-leg"><i style="background:#BE123C"></i>Out</span><span class="strip-leg"><i style="background:#4338CA"></i>Saved</span></div>`;
+  // V10 fix 11: six-month Income bars are Deep Ledger Navy; Spent stays
+  // crimson. (The legend swatch above is updated to match.)
 }
 
 // Budget-vs-actual donut: the six largest spending envelopes, actual
@@ -157,7 +149,7 @@ export function debtCurve(current, minimums, callout) {
     return `<polyline points="${pts}" fill="none" stroke="${color}" stroke-width="2.5" stroke-linejoin="round"${dashed ? ' stroke-dasharray="6 4"' : ''}/>`;
   };
   const same = current.months === minimums.months;
-  const endCur = `<circle cx="${X(current.months).toFixed(1)}" cy="${Y(0).toFixed(1)}" r="4" fill="#0F766E"/><text x="${Math.min(X(current.months) + 8, W - 70).toFixed(1)}" y="${(Y(0) - 8).toFixed(1)}" font-size="12.5" font-weight="700" fill="#0F766E">Debt-free · ${current.months} mo</text>`;
+  const endCur = `<circle cx="${X(current.months).toFixed(1)}" cy="${Y(0).toFixed(1)}" r="4" fill="#1B3644"/><text x="${Math.min(X(current.months) + 8, W - 70).toFixed(1)}" y="${(Y(0) - 8).toFixed(1)}" font-size="12.5" font-weight="700" fill="#1B3644">Debt-free · ${current.months} mo</text>`;
   // The minimums label sits in a pill, never on the line: its bottom is
   // placed 14px above the red curve at the pill's left edge (the curve's
   // highest point under the label, since the balance only falls), the
@@ -175,11 +167,11 @@ export function debtCurve(current, minimums, callout) {
   const endMin = same ? '' : `<circle cx="${X(minimums.months).toFixed(1)}" cy="${Y(0).toFixed(1)}" r="4" fill="#BE123C"/><g><rect x="${minPillLeft.toFixed(1)}" y="${(minPillBottom - 20).toFixed(1)}" width="${minPillW}" height="20" rx="6" fill="var(--card)" stroke="var(--border)" stroke-width="1"/><text x="${(minPillLeft + minPillW / 2).toFixed(1)}" y="${(minPillBottom - 6).toFixed(1)}" text-anchor="middle" font-size="12.5" font-weight="700" fill="#BE123C">${minLabel}</text></g>`;
   const legend = same
     ? `<div class="strip-legend"><span class="strip-leg"><i style="background:#BE123C"></i>Minimums only — the current plan is minimums</span></div>`
-    : `<div class="strip-legend"><span class="strip-leg"><i style="background:#0F766E"></i>Current plan</span><span class="strip-leg"><i style="background:#BE123C"></i>Minimums only</span></div>`;
+    : `<div class="strip-legend"><span class="strip-leg"><i style="background:#1B3644"></i>Current plan</span><span class="strip-leg"><i style="background:#BE123C"></i>Minimums only</span></div>`;
   return `<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="Debt payoff curve">
     <text x="${PL}" y="${PT - 8}" font-size="11.5" fill="var(--muted)">Total debt $11,450 → $0</text>
     <line x1="${PL}" y1="${Y(0)}" x2="${W - PR}" y2="${Y(0)}" stroke="var(--border)" stroke-width="1"/>
-    ${same ? line(minimums.series, '#BE123C', true) : line(minimums.series, '#BE123C', true) + line(current.series, '#0F766E', false)}
+    ${same ? line(minimums.series, '#BE123C', true) : line(minimums.series, '#BE123C', true) + line(current.series, '#1B3644', false)}
     ${endCur}${endMin}
   </svg>${callout ? `<p class="curve-callout"><span class="pill pill-teal">${esc(callout)}</span></p>` : ''}${legend}`;
 }
